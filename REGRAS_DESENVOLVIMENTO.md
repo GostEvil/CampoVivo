@@ -1,0 +1,133 @@
+# Regras de desenvolvimento — CampoVivo
+
+Este guia registra as decisões aplicadas ao fluxo de Acesso e orienta os próximos desenvolvedores. A base é React Native com Expo e TypeScript; os layouts seguem o arquivo CampoVivo no Figma.
+
+## Limites da Sprint 1
+
+- Implementar somente as telas da seção Acesso e seus estados locais.
+- Não chamar backend: não usar fetch, Axios, endpoints, serviços de autenticação ou envio real de emails.
+- Não implementar navegação. Cada tela funciona sozinha; links de navegação permanecem sem ação e sem avisos.
+- Não persistir dados: não usar AsyncStorage, localStorage ou banco de dados.
+- Encerrar cada submissão na formação e no registro de um DTO em memória. Não simular uma sessão autenticada.
+- Dados pessoais e empresa geram DTOs separados. A tela da empresa não exige que a etapa anterior tenha sido preenchida.
+
+Esses limites valem para esta Sprint. Backend, navegação e persistência precisam de definição própria quando entrarem no escopo de uma próxima Sprint.
+
+## Hooks obrigatórios e suas responsabilidades
+
+### useState
+
+Usar para valores de campos, mensagens, erros, checkbox e visibilidade da senha. Os campos devem ser controlados por `value` e `onChangeText`.
+
+```tsx
+const [email, setEmail] = useState('');
+<TextField label="Email" value={email} onChangeText={setEmail} />
+```
+
+Manter o formulário na tela. Digitar não deve atualizar automaticamente o DTO submetido no Context.
+
+### useContext
+
+Usar `useAcesso()` dentro de `AcessoProvider` para registrar a última submissão válida de cada formulário. O Provider usa `useState` e mantém cópias dos DTOs em memória.
+
+```tsx
+const { registrarDTO } = useAcesso();
+registrarDTO('recuperacao', { email: email.trim() });
+```
+
+O Context não é um backend nem comprova que a conta existe. Para outras áreas, criar um Context somente se houver estado compartilhado; não colocar todos os campos da aplicação em um único Context global.
+
+### useEffect
+
+Usar para efeitos externos ao cálculo da renderização, como carregamento de fontes e temporizadores. Cancelar temporizadores e inscrições na função de limpeza. O contador de reenvio está no hook `useReenvioCountdown`, consumido por `EmailEnviadoScreen`.
+
+Não usar `useEffect` para submeter formulários ou construir DTOs ao digitar. Essas ações pertencem ao evento do botão. Não adicionar efeitos artificiais apenas para cumprir o requisito dos hooks.
+
+## Fluxo de submissão
+
+1. Ler os valores atuais do formulário.
+2. Validar e apresentar os erros junto aos campos.
+3. Interromper se houver erro; preservar o último DTO válido.
+4. Construir um objeto tipado, normalizando apenas os campos definidos.
+5. Registrar o DTO no Context.
+6. Permanecer na mesma tela, sem exibir avisos técnicos ou confirmações de simulação.
+
+```tsx
+const erros = validarRecuperacao({ email });
+setError(erros.email);
+if (erros.email) return;
+registrarDTO('recuperacao', { email: email.trim() });
+```
+
+Os contratos ficam em `src/acesso/dtos/`, cada um em seu próprio arquivo; as validações ficam em `src/acesso/validators/`, também separadas por formulário. Tipar novos DTOs explicitamente e evitar `any`.
+
+| DTO | Conteúdo |
+| --- | --- |
+| LoginDTO | email, palavraPasse |
+| RecuperarSenhaDTO | email |
+| DadosPessoaisDTO | nomeCompleto, email, telemovel, palavraPasse |
+| EmpresaDTO | nomeEmpresa, nif, morada, codigoPostal, localidade, localizacao, aceitouTermos |
+
+Remover espaços nas extremidades dos textos; no NIF, remover os espaços de formatação. Manter telefone, NIF e código postal como strings. Não modificar nem aplicar `trim()` à senha enviada.
+
+Validar email, obrigatoriedade, telefone com 9 a 15 dígitos, NIF com 9 dígitos e código postal `0000-000`. O cadastro exige senha com pelo menos oito caracteres, letras e números; o login exige somente uma senha preenchida. Não há validação fiscal de dígito verificador nesta Sprint.
+
+## Seleção das telas
+
+Em `App.tsx`, dentro de `AcessoProvider`, deixar somente uma tela descomentada. Todas as opções já estão importadas e listadas.
+
+```tsx
+<AcessoProvider>
+  {/* <EntrarScreen /> */}
+  <EmpresaScreen />
+  {/* <ContaCriadaScreen /> */}
+</AcessoProvider>
+```
+
+`<EntrarScreen demonstrarErro />` mostra o erro de credenciais do Figma. O texto das tentativas é ilustrativo: não há contador ou bloqueio real. As telas Email enviado e Conta criada usam dados fictícios e não confirmam operações reais. Os formulários normais começam vazios.
+
+Para inspecionar os DTOs, usar React DevTools no estado de `AcessoProvider` (`ultimosDTOs`). Não imprimir senhas no console, em mensagens, screenshots ou no README. O DTO completo só existe em memória para demonstrar o contrato solicitado.
+
+## Convenções reutilizáveis
+
+### Organização arquitetural
+
+Manter cada funcionalidade em seu módulo. Dentro de `src/acesso/`, usar as seguintes responsabilidades:
+
+| Pasta | Responsabilidade |
+| --- | --- |
+| `dtos/` | Um DTO por arquivo, contendo somente o contrato dos dados. |
+| `types/` | Tipos auxiliares, como `ErrosFormulario` e `AcessoDTOs`, que reúne os contratos para o Context. |
+| `screens/` | Uma tela por arquivo, com a composição visual, os campos controlados e os eventos de submissão. |
+| `components/` | Componentes específicos de Acesso; cada arquivo mantém suas propriedades e seus estilos. |
+| `context/` | Provider, contrato do Context e estado compartilhado em memória. |
+| `hooks/` | Consumo do Context (`useAcesso`) e contador de reenvio. |
+| `validators/` | Funções puras de validação e auxiliares comuns, sem importar React, Context ou telas. |
+| `constants/` | Dados demonstrativos. |
+| `assets/` | Referências às fotografias e arquivo gerado de ícones. |
+
+Usar imports diretos para os arquivos e `import type` para contratos. Evitar dependências circulares: DTOs e tipos não importam telas; validadores dependem somente de contratos e funções puras; o Context não depende da interface. Os componentes específicos podem reutilizar os genéricos de `src/components/`.
+
+Os estilos devem ficar junto do componente ou da tela que os utiliza. Não recriar um arquivo global misturando os estilos de todas as telas. Estilos pequenos e iguais em telas distintas podem permanecer locais; tokens globais continuam no tema. A variante de erro de login permanece em `EntrarScreen`, sem duplicar a tela.
+
+Para adicionar outra tela, criar seu arquivo em `screens/`, seu DTO em `dtos/` e seu validador em `validators/` quando houver formulário. Atualizar o mapa `AcessoDTOs` e os testes se a tela precisar registrar um novo tipo de submissão; importar a tela diretamente no `App.tsx` e deixá-la comentada. Não adicionar serviços, repositórios ou novas bibliotecas apenas para organizar arquivos.
+
+### Componentes e assets
+
+- Reaproveitar `AppText`, `Button`, `TextField`, `Card`, `Notice` e `StatusBadge` antes de criar alternativas.
+- Centralizar cores, espaçamento e tipografia em `src/theme.ts`. Manter estilos com `StyleSheet`.
+- Usar componentes nativos, campos acessíveis, área de toque adequada e rótulos para controles sem texto.
+- Prever rolagem, teclado aberto e telas estreitas. Usar áreas seguras reais do dispositivo; não desenhar relógio ou bateria falsos.
+- Guardar os assets do Figma no projeto. Não usar os links temporários do Figma em runtime nem substituir os ícones por emojis.
+- Os SVGs originais estão em `src/assets/acesso`. `node scripts/prepare-access-assets.cjs` gera `src/acesso/assets/icons.generated.ts` sem alterar os desenhos ou dimensões. Executar novamente se os SVGs utilizados mudarem; não editar o arquivo gerado manualmente.
+- Preservar a galeria de componentes como opção de visualização e evitar alterações fora do escopo.
+
+## Verificações antes da entrega
+
+- Executar `npm run typecheck`.
+- Abrir cada tela isoladamente e comparar com o Figma.
+- Testar campos vazios e inválidos; verificar que nenhum DTO novo foi registrado.
+- Submeter valores válidos e inspecionar o objeto em memória, incluindo os tipos e a preservação da senha.
+- Testar mostrar/ocultar senha, checkbox, rolagem e teclado.
+- Na prévia Email enviado, aguardar a liberação do reenvio, reenviar e conferir o reinício em 60 segundos.
+- Confirmar que botões não navegam, não enviam dados à rede e não persistem informações.

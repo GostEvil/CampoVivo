@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, type PressableProps } from 'react-native';
+import type { ReactNode } from 'react';
 import { colors, control, radius, space } from '../theme';
 import { AppText } from './AppText';
 
@@ -17,9 +18,10 @@ type ButtonProps = {
   onPress: NonNullable<PressableProps['onPress']>;
   variant?: ButtonVariant;
   disabled?: boolean;
+  icon?: ReactNode;
 };
 
-export function Button({ label, onPress, variant = 'primary', disabled = false }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', disabled = false, icon }: ButtonProps) {
   const tone = disabled
     ? { background: colors.divider, border: colors.divider, text: colors.secondary }
     : variants[variant];
@@ -37,6 +39,7 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
         pressed && styles.pressed,
       ]}
     >
+      {icon}
       <AppText variant="action" color={tone.text} style={styles.label}>{label}</AppText>
     </Pressable>
   );
@@ -49,6 +52,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    gap: space.sm,
     padding: space.md,
   },
   textButton: { minHeight: control.touch },

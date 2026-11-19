@@ -5,9 +5,17 @@ import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { ActivityIndicator, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ComponentGallery } from './src/ComponentGallery';
 import { colors, space } from './src/theme';
+import { AcessoProvider } from './src/acesso/context/AcessoContext';
+import { BoasVindasScreen } from './src/acesso/screens/BoasVindasScreen';
+import { EntrarScreen } from './src/acesso/screens/EntrarScreen';
+import { RecuperarSenhaScreen } from './src/acesso/screens/RecuperarSenhaScreen';
+import { EmailEnviadoScreen } from './src/acesso/screens/EmailEnviadoScreen';
+import { DadosPessoaisScreen } from './src/acesso/screens/DadosPessoaisScreen';
+import { EmpresaScreen } from './src/acesso/screens/EmpresaScreen';
+import { ContaCriadaScreen } from './src/acesso/screens/ContaCriadaScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -33,15 +41,26 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" />
-      <SafeAreaView style={styles.screen}>
-        {fontStatus === 'ready' ? <ComponentGallery /> : (
+      <View style={styles.screen}>
+        {fontStatus === 'ready' ? <AcessoProvider>
+          {/* Deixe somente uma tela descomentada. Não há navegação nesta Sprint. */}
+          { /*<EntrarScreen />*/}  
+          {/* { <BoasVindasScreen /> } */}
+          {/* <EntrarScreen demonstrarErro /> */}
+          {/* <RecuperarSenhaScreen /> */}
+          {/* <EmailEnviadoScreen /> */}
+          {/* <DadosPessoaisScreen /> */}
+          {/* <EmpresaScreen /> */}
+          {/* <ContaCriadaScreen /> */}
+          <ComponentGallery />
+        </AcessoProvider> : (
           <View style={styles.loading}>
             {fontStatus === 'error'
               ? <Text style={styles.error}>Não foi possível carregar a tipografia.</Text>
               : <ActivityIndicator color={colors.primaryDark} accessibilityLabel="A carregar" />}
           </View>
         )}
-      </SafeAreaView>
+      </View>
     </SafeAreaProvider>
   );
 }
