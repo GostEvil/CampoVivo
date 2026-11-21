@@ -4,7 +4,7 @@ Este guia registra as decisões aplicadas ao fluxo de Acesso e orienta os próxi
 
 ## Limites da Sprint 1
 
-- Implementar somente as telas da seção Acesso e seus estados locais.
+- Implementar as telas e estados locais das seções Acesso e Agricultor · Campos e mapa.
 - Não chamar backend: não usar fetch, Axios, endpoints, serviços de autenticação ou envio real de emails.
 - Não implementar navegação. Cada tela funciona sozinha; links de navegação permanecem sem ação e sem avisos.
 - Não persistir dados: não usar AsyncStorage, localStorage ou banco de dados.

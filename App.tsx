@@ -16,6 +16,11 @@ import { EmailEnviadoScreen } from './src/acesso/screens/EmailEnviadoScreen';
 import { DadosPessoaisScreen } from './src/acesso/screens/DadosPessoaisScreen';
 import { EmpresaScreen } from './src/acesso/screens/EmpresaScreen';
 import { ContaCriadaScreen } from './src/acesso/screens/ContaCriadaScreen';
+import { CamposProvider } from './src/agricultor/campos/context/CamposContext';
+import { OsSeusCamposScreen } from './src/agricultor/campos/screens/OsSeusCamposScreen';
+import { DetalheCampoScreen } from './src/agricultor/campos/screens/DetalheCampoScreen';
+import { MapaGlobalScreen } from './src/agricultor/campos/screens/MapaGlobalScreen';
+import { EditarCampoScreen } from './src/agricultor/campos/screens/EditarCampoScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -42,18 +47,42 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" />
       <View style={styles.screen}>
-        {fontStatus === 'ready' ? <AcessoProvider>
-          {/* Deixe somente uma tela descomentada. Não há navegação nesta Sprint. */}
-          { /*<EntrarScreen />*/}  
-          {/* { <BoasVindasScreen /> } */}
-          {/* <EntrarScreen demonstrarErro /> */}
-          {/* <RecuperarSenhaScreen /> */}
-          {/* <EmailEnviadoScreen /> */}
-          {/* <DadosPessoaisScreen /> */}
-          {/* <EmpresaScreen /> */}
-          {/* <ContaCriadaScreen /> */}
-          <ComponentGallery />
-        </AcessoProvider> : (
+        {fontStatus === 'ready' ? (
+          <AcessoProvider>
+            <CamposProvider>
+              {/* Deixe somente uma prévia descomentada. */}
+              {/* 04 · Os seus campos */}
+              {/* <OsSeusCamposScreen /> */}
+              {/* 04b · Sem campos */}
+              {/* <OsSeusCamposScreen vazio /> */}
+              {/* 05 · Quinta da Veiga */}
+              {/* <DetalheCampoScreen /> */}
+              {/* 05b · Campo guardado */}
+              {/* <DetalheCampoScreen guardado /> */}
+              {/* 06 · Mapa global */}
+              {/* <MapaGlobalScreen /> */}
+              {/* 07 · Editar campo */}
+              {/* <EditarCampoScreen /> */}
+              {/* 07 · Variante de criação */}
+              {/* <EditarCampoScreen previa="criar" /> */}
+              {/* 07a · Adicionar coordenadas */}
+              {/* <EditarCampoScreen previa="coordenadas" /> */}
+              {/* 07b · Eliminar campo */}
+              <EditarCampoScreen previa="eliminar" />
+
+              {/* Acesso e galeria */}
+              {/* <BoasVindasScreen /> */}
+              {/* <EntrarScreen /> */}
+              {/* <EntrarScreen demonstrarErro /> */}
+              {/* <RecuperarSenhaScreen /> */}
+              {/* <EmailEnviadoScreen /> */}
+              {/* <DadosPessoaisScreen /> */}
+              {/* <EmpresaScreen /> */}
+              {/* <ContaCriadaScreen /> */}
+              {/* <ComponentGallery /> */}
+            </CamposProvider>
+          </AcessoProvider>
+        ) : (
           <View style={styles.loading}>
             {fontStatus === 'error'
               ? <Text style={styles.error}>Não foi possível carregar a tipografia.</Text>

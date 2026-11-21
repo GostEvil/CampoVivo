@@ -15,13 +15,14 @@ export type ButtonVariant = keyof typeof variants;
 
 type ButtonProps = {
   label: string;
-  onPress: NonNullable<PressableProps['onPress']>;
+  onPress?: PressableProps['onPress'];
   variant?: ButtonVariant;
   disabled?: boolean;
   icon?: ReactNode;
 };
 
 export function Button({ label, onPress, variant = 'primary', disabled = false, icon }: ButtonProps) {
+  const inactive = disabled || !onPress;
   const tone = disabled
     ? { background: colors.divider, border: colors.divider, text: colors.secondary }
     : variants[variant];
@@ -29,8 +30,8 @@ export function Button({ label, onPress, variant = 'primary', disabled = false, 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: inactive }}
+      disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
