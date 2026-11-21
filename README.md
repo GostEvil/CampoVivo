@@ -1,6 +1,6 @@
 # CampoVivo
 
-Aplicativo React Native com Expo e TypeScript. Inclui uma galeria de componentes e as telas de Acesso da primeira Sprint.
+Aplicativo React Native com Expo e TypeScript. Inclui uma galeria de componentes e as telas de Acesso e Agricultor (Tarefas, Equipa e Conta) da primeira Sprint.
 
 ## Plano
 
@@ -13,13 +13,25 @@ A galeria usa `useState` e `useEffect`. Os exemplos ficam em memória durante a 
 
 ## Sprint 1 — Acesso
 
-As oito telas/estados de Acesso estão em `src/acesso/screens/`, com um componente de tela por arquivo e o erro de login como variante de `EntrarScreen`. No `App.tsx`, deixe somente uma opção descomentada dentro de `AcessoProvider`. O login é a tela inicial; a galeria também continua disponível por comentário.
+As oito telas/estados de Acesso estão em `src/acesso/screens/`, com um componente de tela por arquivo e o erro de login como variante de `EntrarScreen`. No `App.tsx`, deixe somente uma opção descomentada dentro dos Providers. Tarefas é a tela inicial desta entrega; Acesso e a galeria continuam disponíveis por comentário.
 
 Os formulários usam `useState`, validam os dados e registram DTOs tipados em memória usando `useContext`. O reenvio de email usa `useEffect` para o temporizador com limpeza. Não há backend, navegação ou persistência. Dados pessoais e empresa são submissões independentes.
 
 Inspecione `ultimosDTOs` no estado de `AcessoProvider` pelo React DevTools. A submissão registra o DTO sem apresentar avisos técnicos. Nenhuma senha é impressa no console. As telas de sucesso usam dados fictícios; suas mensagens não representam operações reais.
 
 Consulte [REGRAS_DESENVOLVIMENTO.md](./REGRAS_DESENVOLVIMENTO.md) para as regras da Sprint, exemplos dos hooks, contratos e checklist das próximas telas.
+
+## Sprint 1 — Agricultor
+
+Os nove estados do Figma estão em oito telas em `src/agricultor/screens/`: Tarefas, Criar tarefa, Tarefa atribuída, Equipa, Registar operador, Operador registado, Notificações e Perfil. A seleção de parcela é a variante `<CriarTarefaScreen selecionarParcela />`, inicialmente preenchida e com seletor aberto. Cada opção está listada no `App.tsx`; deixe somente uma descomentada.
+
+Os formulários normais começam com os textos vazios. Seletores funcionam dentro da tela; confirmar aplica a escolha, cancelar preserva o valor anterior. Tarefas permite filtrar por estado; Equipa permite pesquisar por nome/email e selecionar um operador. Notificações permite filtrar e marcar como lidas, atualizando também o contador de Perfil em memória. A data de referência das fixtures é 11/10/2026.
+
+`AgricultorProvider` guarda `ultimosDTOs` (`criacaoTarefa`, `registoOperador`, `leituraNotificacoes`) e `notificacoes`. Inspecione esse estado no React DevTools, sem imprimir senhas. Submissões válidas não navegam nem acrescentam tarefas ou operadores às listas. Cada confirmação usa fixtures próprias e não exige submissão anterior. Recarregar o app reinicia todos os dados.
+
+Os links entre telas e as opções Editar/Terminar sessão permanecem sem ação. A conferência dos formulários de edição em outros fluxos está registrada em [PENDENCIAS.md](./PENDENCIAS.md).
+
+O módulo segue as mesmas pastas por responsabilidade de Acesso, com contratos independentes e sem dependência dos componentes internos de Acesso. Os ícones vetoriais de Agricultor estão em `src/agricultor/assets/icons.ts` e são renderizados com `react-native-svg`, já instalado.
 
 ## Organização do módulo
 
@@ -46,3 +58,7 @@ Abra o projeto no Expo Go compatível com o SDK 54. Para um emulador Android já
 Execute `npm run typecheck` para verificar os tipos.
 
 Execute `node scripts/check-access-validation.cjs` para conferir os cenários válidos e inválidos dos formulários. Para verificar o bundle web, use `npx expo export --platform web`.
+
+Execute `node scripts/check-agricultor-validation.cjs` para conferir datas/horas, âmbitos, vínculos de empresa e confirmação da senha do operador.
+
+Execute `node scripts/check-agricultor-interactions.cjs` para verificar os eventos reais de submissão, os DTOs em memória, seletores, pesquisa, filtros e leitura de notificações. O script usa um adaptador de hooks nos testes de eventos e também renderiza as nove composições com React/React Native Web reais; não substitui a conferência visual e de teclado em um dispositivo.

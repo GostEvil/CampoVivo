@@ -16,6 +16,15 @@ import { EmailEnviadoScreen } from './src/acesso/screens/EmailEnviadoScreen';
 import { DadosPessoaisScreen } from './src/acesso/screens/DadosPessoaisScreen';
 import { EmpresaScreen } from './src/acesso/screens/EmpresaScreen';
 import { ContaCriadaScreen } from './src/acesso/screens/ContaCriadaScreen';
+import { AgricultorProvider } from './src/agricultor/context/AgricultorContext';
+import { TarefasScreen } from './src/agricultor/screens/TarefasScreen';
+import { CriarTarefaScreen } from './src/agricultor/screens/CriarTarefaScreen';
+import { TarefaAtribuidaScreen } from './src/agricultor/screens/TarefaAtribuidaScreen';
+import { EquipaScreen } from './src/agricultor/screens/EquipaScreen';
+import { RegistarOperadorScreen } from './src/agricultor/screens/RegistarOperadorScreen';
+import { OperadorRegistadoScreen } from './src/agricultor/screens/OperadorRegistadoScreen';
+import { NotificacoesScreen } from './src/agricultor/screens/NotificacoesScreen';
+import { PerfilScreen } from './src/agricultor/screens/PerfilScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -43,16 +52,28 @@ export default function App() {
       <StatusBar barStyle="dark-content" />
       <View style={styles.screen}>
         {fontStatus === 'ready' ? <AcessoProvider>
-          {/* Deixe somente uma tela descomentada. Não há navegação nesta Sprint. */}
-          { /*<EntrarScreen />*/}  
-          {/* { <BoasVindasScreen /> } */}
-          {/* <EntrarScreen demonstrarErro /> */}
-          {/* <RecuperarSenhaScreen /> */}
-          {/* <EmailEnviadoScreen /> */}
-          {/* <DadosPessoaisScreen /> */}
-          {/* <EmpresaScreen /> */}
-          {/* <ContaCriadaScreen /> */}
-          <ComponentGallery />
+          <AgricultorProvider>
+            {/* Deixe somente uma tela descomentada. Não há navegação nesta Sprint. */}
+            {/* <EntrarScreen /> */}
+            {/* <BoasVindasScreen /> */}
+            {/* <EntrarScreen demonstrarErro /> */}
+            {/* <RecuperarSenhaScreen /> */}
+            {/* <EmailEnviadoScreen /> */}
+            {/* <DadosPessoaisScreen /> */}
+            {/* <EmpresaScreen /> */}
+            {/* <ContaCriadaScreen /> */}
+            {/* <ComponentGallery /> */}
+
+            {/* <TarefasScreen /> */}
+            {/* <CriarTarefaScreen /> */}
+            {/* <CriarTarefaScreen selecionarParcela /> */}
+            {/* <TarefaAtribuidaScreen /> */}
+            {/* <EquipaScreen /> */}
+            {/* <RegistarOperadorScreen /> */}
+            {/* <OperadorRegistadoScreen /> */}
+            {/* <NotificacoesScreen /> */}
+            <PerfilScreen />
+          </AgricultorProvider>
         </AcessoProvider> : (
           <View style={styles.loading}>
             {fontStatus === 'error'

@@ -1,10 +1,10 @@
 # Regras de desenvolvimento — CampoVivo
 
-Este guia registra as decisões aplicadas ao fluxo de Acesso e orienta os próximos desenvolvedores. A base é React Native com Expo e TypeScript; os layouts seguem o arquivo CampoVivo no Figma.
+Este guia registra as decisões aplicadas aos fluxos de Acesso e Agricultor (Tarefas, Equipa e Conta) e orienta os próximos desenvolvedores. A base é React Native com Expo e TypeScript; os layouts seguem o arquivo CampoVivo no Figma.
 
 ## Limites da Sprint 1
 
-- Implementar somente as telas da seção Acesso e seus estados locais.
+- Implementar as telas da seção Acesso e os nove estados da seção Agricultor · Tarefas, equipa e conta, com seus estados locais.
 - Não chamar backend: não usar fetch, Axios, endpoints, serviços de autenticação ou envio real de emails.
 - Não implementar navegação. Cada tela funciona sozinha; links de navegação permanecem sem ação e sem avisos.
 - Não persistir dados: não usar AsyncStorage, localStorage ou banco de dados.
@@ -74,7 +74,7 @@ Validar email, obrigatoriedade, telefone com 9 a 15 dígitos, NIF com 9 dígitos
 
 ## Seleção das telas
 
-Em `App.tsx`, dentro de `AcessoProvider`, deixar somente uma tela descomentada. Todas as opções já estão importadas e listadas.
+Em `App.tsx`, dentro dos Providers de Acesso e Agricultor, deixar somente uma tela descomentada. Todas as opções já estão importadas e listadas.
 
 ```tsx
 <AcessoProvider>
@@ -131,3 +131,39 @@ Para adicionar outra tela, criar seu arquivo em `screens/`, seu DTO em `dtos/` e
 - Testar mostrar/ocultar senha, checkbox, rolagem e teclado.
 - Na prévia Email enviado, aguardar a liberação do reenvio, reenviar e conferir o reinício em 60 segundos.
 - Confirmar que botões não navegam, não enviam dados à rede e não persistem informações.
+
+## Agricultor — Tarefas, Equipa e Conta
+
+### Organização e hooks
+
+Manter `src/agricultor/` como módulo independente, com as mesmas responsabilidades de pastas descritas acima. Um DTO e uma tela por arquivo; a seleção de parcela é uma variante de `CriarTarefaScreen`. Os componentes de Agricultor não importam componentes internos de Acesso. Reutilizar os componentes genéricos e o tema antes de criar alternativas. Os vetores locais estão em `src/agricultor/assets/icons.ts`; não dependem do gerador de assets de Acesso.
+
+Usar `useAgricultor()` dentro de `AgricultorProvider`. Os campos ficam em `useState` na tela. `ultimosDTOs` mantém cópias das últimas submissões válidas; `notificacoes` mantém o estado de leitura. O Provider é independente de autenticação e dos DTOs de Acesso. Não criar `useEffect` para filtrar listas, limpar campos dependentes ou formar DTOs: calcular filtros durante a renderização e limpar dependências nos eventos. O efeito de fontes no App e o contador de Acesso continuam preservados.
+
+### Contratos e submissões
+
+| DTO | Campos |
+| --- | --- |
+| `CriarTarefaDTO` | empresaId, titulo, tipoAcao, ambito, campoId, operadorId, data, hora, prioridade, instrucoes; parcelaId para âmbito parcela/plantacao e plantacaoId somente para plantacao. |
+| `RegistarOperadorDTO` | empresaId, perfil fixo operador, nomeCompleto, email, telemovel, palavraPasseInicial. |
+| `MarcarNotificacoesLidasDTO` | empresaId, notificacaoIds. |
+
+Criar tarefa valida com o catálogo recebido e o ID da empresa, antes de construir o DTO no botão. O destino usa uma união discriminada por `ambito`: campo não leva parcela/plantação; parcela não leva plantação. IDs são strings estáveis das fixtures. Datas são digitadas como `DD/MM/AAAA` e convertidas para `YYYY-MM-DD` somente após validação; horas são `HH:mm`. Validar dias reais, anos bissextos e hora entre 00:00 e 23:59. Datas passadas são aceitas nesta Sprint. Instruções são opcionais.
+
+Campo e operador precisam pertencer à empresa, parcela ao campo e plantação à parcela. Parcela livre não permite submissão no âmbito plantação. Mudar campo limpa parcela e plantação; mudar parcela limpa plantação; mudar âmbito remove os identificadores que deixaram de fazer sentido. Cancelar um seletor não modifica o formulário; confirmar aplica a escolha. Se um campo não tem opções, apresentar o estado vazio.
+
+Registar operador aplica os mesmos critérios de nome/email/telefone/senha do cadastro de Acesso e exige confirmação idêntica. A confirmação não entra no DTO. Usar trim nos textos, preservando a palavra-passe inicial. Perfil e empresa não são editáveis. A submissão inválida preserva o último DTO válido. Não atualizar listas de tarefas ou operadores ao submeter.
+
+### Interações e demonstração
+
+- Listas usam fixtures fixas da empresa Veiga Verde, Lda., com data de referência 11/10/2026. Contagens de tarefas e operadores correspondem aos registros demonstrativos.
+- Tarefas filtra por estado e ordena por data/hora. Equipa pesquisa por nome/email e permite selecionar um operador para ver seus detalhes na mesma tela.
+- Marcar como lidas identifica as notificações não lidas da empresa, registra seus IDs e atualiza o estado de leitura na mesma atualização do Context. Se não houver nenhuma, não substituir o último DTO por uma operação vazia.
+- O contador de Perfil deriva do mesmo estado das notificações. Nenhum dado sobrevive ao recarregamento do app.
+- Formulários normais começam com textos vazios. `<CriarTarefaScreen selecionarParcela />` abre a demonstração preenchida com o seletor de parcela visível. Confirmações usam fixtures e funcionam isoladamente.
+- Botões de navegação, Fechar/Voltar da tela, Editar e Terminar sessão permanecem sem ação e sem avisos. Fechar/cancelar seletores internos funciona localmente.
+- Não criar telas de edição nesta entrega. Conferir [PENDENCIAS.md](./PENDENCIAS.md) ao finalizar para verificar se elas existem em outros fluxos.
+
+### Verificação do módulo
+
+Executar TypeScript, os scripts de validação de Acesso e Agricultor, `node scripts/check-agricultor-interactions.cjs` e o build web. O teste de interações verifica eventos/DTOs com um adaptador de hooks e a composição das nove opções com React/React Native Web. Conferir também os nove estados visualmente no dispositivo, teclado/rolagem, confirmação/cancelamento dos seletores, filtros, pesquisa e visibilidade das senhas. Verificar erros de vínculo entre destinos, parcela livre, datas impossíveis, horas inválidas e confirmação da senha. Senhas nunca devem aparecer em logs, avisos ou documentação.
