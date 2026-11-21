@@ -21,6 +21,15 @@ import { OsSeusCamposScreen } from './src/agricultor/campos/screens/OsSeusCampos
 import { DetalheCampoScreen } from './src/agricultor/campos/screens/DetalheCampoScreen';
 import { MapaGlobalScreen } from './src/agricultor/campos/screens/MapaGlobalScreen';
 import { EditarCampoScreen } from './src/agricultor/campos/screens/EditarCampoScreen';
+import { AgricultorProvider } from './src/agricultor/context/AgricultorContext';
+import { TarefasScreen } from './src/agricultor/screens/TarefasScreen';
+import { CriarTarefaScreen } from './src/agricultor/screens/CriarTarefaScreen';
+import { TarefaAtribuidaScreen } from './src/agricultor/screens/TarefaAtribuidaScreen';
+import { EquipaScreen } from './src/agricultor/screens/EquipaScreen';
+import { RegistarOperadorScreen } from './src/agricultor/screens/RegistarOperadorScreen';
+import { OperadorRegistadoScreen } from './src/agricultor/screens/OperadorRegistadoScreen';
+import { NotificacoesScreen } from './src/agricultor/screens/NotificacoesScreen';
+import { PerfilScreen } from './src/agricultor/screens/PerfilScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -50,36 +59,50 @@ export default function App() {
         {fontStatus === 'ready' ? (
           <AcessoProvider>
             <CamposProvider>
-              {/* Deixe somente uma prévia descomentada. */}
-              {/* 04 · Os seus campos */}
-              {/* <OsSeusCamposScreen /> */}
-              {/* 04b · Sem campos */}
-              {/* <OsSeusCamposScreen vazio /> */}
-              {/* 05 · Quinta da Veiga */}
-              {/* <DetalheCampoScreen /> */}
-              {/* 05b · Campo guardado */}
-              {/* <DetalheCampoScreen guardado /> */}
-              {/* 06 · Mapa global */}
-              {/* <MapaGlobalScreen /> */}
-              {/* 07 · Editar campo */}
-              {/* <EditarCampoScreen /> */}
-              {/* 07 · Variante de criação */}
-              {/* <EditarCampoScreen previa="criar" /> */}
-              {/* 07a · Adicionar coordenadas */}
-              {/* <EditarCampoScreen previa="coordenadas" /> */}
-              {/* 07b · Eliminar campo */}
-              <EditarCampoScreen previa="eliminar" />
+              <AgricultorProvider>
+                {/* Deixe somente uma prévia descomentada entre todos os fluxos. */}
+                {/* Agricultor · Campos e mapa */}
+                {/* 04 · Os seus campos */}
+                {/* <OsSeusCamposScreen /> */}
+                {/* 04b · Sem campos */}
+                {/* <OsSeusCamposScreen vazio /> */}
+                {/* 05 · Quinta da Veiga */}
+                {/* <DetalheCampoScreen /> */}
+                {/* 05b · Campo guardado */}
+                {/* <DetalheCampoScreen guardado /> */}
+                {/* 06 · Mapa global */}
+                {/* <MapaGlobalScreen /> */}
+                {/* 07 · Editar campo */}
+                {/* <EditarCampoScreen /> */}
+                {/* 07 · Variante de criação */}
+                {/* <EditarCampoScreen previa="criar" /> */}
+                {/* 07a · Adicionar coordenadas */}
+                {/* <EditarCampoScreen previa="coordenadas" /> */}
+                {/* 07b · Eliminar campo */}
+                {/* <EditarCampoScreen previa="eliminar" /> */}
 
-              {/* Acesso e galeria */}
-              {/* <BoasVindasScreen /> */}
-              {/* <EntrarScreen /> */}
-              {/* <EntrarScreen demonstrarErro /> */}
-              {/* <RecuperarSenhaScreen /> */}
-              {/* <EmailEnviadoScreen /> */}
-              {/* <DadosPessoaisScreen /> */}
-              {/* <EmpresaScreen /> */}
-              {/* <ContaCriadaScreen /> */}
-              {/* <ComponentGallery /> */}
+                {/* Acesso e galeria */}
+                {/* <EntrarScreen /> */}
+                {/* <BoasVindasScreen /> */}
+                {/* <EntrarScreen demonstrarErro /> */}
+                {/* <RecuperarSenhaScreen /> */}
+                {/* <EmailEnviadoScreen /> */}
+                {/* <DadosPessoaisScreen /> */}
+                {/* <EmpresaScreen /> */}
+                {/* <ContaCriadaScreen /> */}
+                {/* <ComponentGallery /> */}
+
+                {/* Agricultor · Tarefas, equipa e conta */}
+                {/* <TarefasScreen /> */}
+                {/* <CriarTarefaScreen /> */}
+                {/* <CriarTarefaScreen selecionarParcela /> */}
+                {/* <TarefaAtribuidaScreen /> */}
+                {/* <EquipaScreen /> */}
+                {/* <RegistarOperadorScreen /> */}
+                {/* <OperadorRegistadoScreen /> */}
+                {/* <NotificacoesScreen /> */}
+                <PerfilScreen />
+              </AgricultorProvider>
             </CamposProvider>
           </AcessoProvider>
         ) : (

@@ -1,6 +1,6 @@
 # CampoVivo
 
-Aplicativo React Native com Expo e TypeScript. Inclui uma galeria de componentes e as prévias de Acesso e de Agricultor · Campos e mapa da primeira Sprint.
+Aplicativo React Native com Expo e TypeScript. Inclui uma galeria de componentes e as prévias de Acesso e Agricultor (Campos e mapa; Tarefas, Equipa e Conta) da primeira Sprint.
 
 ## Plano
 
@@ -13,13 +13,25 @@ A galeria usa `useState` e `useEffect`. Os exemplos ficam em memória durante a 
 
 ## Sprint 1 — Acesso
 
-As oito telas/estados de Acesso estão em `src/acesso/screens/`, com um componente de tela por arquivo e o erro de login como variante de `EntrarScreen`. No `App.tsx`, deixe somente uma opção descomentada. O login e a galeria continuam disponíveis para prévia.
+As oito telas/estados de Acesso estão em `src/acesso/screens/`, com um componente de tela por arquivo e o erro de login como variante de `EntrarScreen`. No `App.tsx`, deixe somente uma opção descomentada entre todos os fluxos, dentro dos Providers aninhados `AcessoProvider`, `CamposProvider` e `AgricultorProvider`. Perfil é a prévia ativa; todas as opções de Acesso, Campos, Tarefas, Equipa, Conta e galeria continuam disponíveis por comentário.
 
 Os formulários usam `useState`, validam os dados e registram DTOs tipados em memória usando `useContext`. O reenvio de email usa `useEffect` para o temporizador com limpeza. Não há backend, navegação ou persistência. Dados pessoais e empresa são submissões independentes.
 
 Inspecione `ultimosDTOs` no estado de `AcessoProvider` pelo React DevTools. A submissão registra o DTO sem apresentar avisos técnicos. Nenhuma senha é impressa no console. As telas de sucesso usam dados fictícios; suas mensagens não representam operações reais.
 
 Consulte [REGRAS_DESENVOLVIMENTO.md](./REGRAS_DESENVOLVIMENTO.md) para as regras da Sprint, exemplos dos hooks, contratos e checklist das próximas telas.
+
+## Sprint 1 — Agricultor
+
+Os nove estados do Figma estão em oito telas em `src/agricultor/screens/`: Tarefas, Criar tarefa, Tarefa atribuída, Equipa, Registar operador, Operador registado, Notificações e Perfil. A seleção de parcela é a variante `<CriarTarefaScreen selecionarParcela />`, inicialmente preenchida e com seletor aberto. Cada opção está listada no `App.tsx`; deixe somente uma descomentada.
+
+Os formulários normais começam com os textos vazios. Seletores funcionam dentro da tela; confirmar aplica a escolha, cancelar preserva o valor anterior. Tarefas permite filtrar por estado; Equipa permite pesquisar por nome/email e selecionar um operador. Notificações permite filtrar e marcar como lidas, atualizando também o contador de Perfil em memória. A data de referência das fixtures é 11/10/2026.
+
+`AgricultorProvider` guarda `ultimosDTOs` (`criacaoTarefa`, `registoOperador`, `leituraNotificacoes`) e `notificacoes`. Inspecione esse estado no React DevTools, sem imprimir senhas. Submissões válidas não navegam nem acrescentam tarefas ou operadores às listas. Cada confirmação usa fixtures próprias e não exige submissão anterior. Recarregar o app reinicia todos os dados.
+
+Os links entre telas e as opções Editar/Terminar sessão permanecem sem ação. A conferência dos formulários de edição em outros fluxos está registrada em [PENDENCIAS.md](./PENDENCIAS.md).
+
+O módulo segue as mesmas pastas por responsabilidade de Acesso, com contratos independentes e sem dependência dos componentes internos de Acesso. Os ícones vetoriais de Agricultor estão em `src/agricultor/assets/icons.ts` e são renderizados com `react-native-svg`, já instalado.
 
 ## Organização do módulo
 
@@ -36,7 +48,7 @@ Os componentes genéricos permanecem em `src/components/`, o tema em `src/theme.
 
 ## Sprint 1 — Agricultor · Campos e mapa
 
-O `App.tsx` abre **04 · Os seus campos**. Comente a opção ativa e descomente uma prévia por vez. Além dos estados **04 a 07b** do Figma, a tela **07** tem uma variante de criação com o formulário vazio.
+O `App.tsx` mantém as opções de **04 · Os seus campos** até **07b · Eliminar campo**. Comente a opção ativa em qualquer fluxo e descomente uma prévia por vez. Além dos estados **04 a 07b** do Figma, a tela **07** tem uma variante de criação com o formulário vazio.
 
 O módulo está em `src/agricultor/campos/`. Listas, mapas e indicadores usam dados locais fictícios. Guardar um campo, confirmar coordenadas ou confirmar a eliminação registra o DTO em `ultimosDTOs` do `CamposProvider`, inspecionável no React DevTools. Os painéis 07a e 07b abrem diretamente pela seleção no `App.tsx`. A lista demonstrativa permanece disponível após as submissões.
 
@@ -54,3 +66,7 @@ Abra o projeto no Expo Go compatível com o SDK 54. Para um emulador Android já
 Execute `npm run typecheck` para verificar os tipos.
 
 Execute `node scripts/check-access-validation.cjs` e `node scripts/check-campos-validation.cjs` para conferir os cenários válidos e inválidos dos formulários. Para verificar o bundle web, use `npx expo export --platform web`.
+
+Execute `node scripts/check-agricultor-validation.cjs` para conferir datas/horas, âmbitos, vínculos de empresa e confirmação da senha do operador.
+
+Execute `node scripts/check-agricultor-interactions.cjs` para verificar os eventos reais de submissão, os DTOs em memória, seletores, pesquisa, filtros e leitura de notificações. O script usa um adaptador de hooks nos testes de eventos e também renderiza as nove composições com React/React Native Web reais; não substitui a conferência visual e de teclado em um dispositivo.
