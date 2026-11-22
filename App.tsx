@@ -153,6 +153,8 @@ export default function App() {
                   {/* <MinhasTarefasScreen vazio /> */}
                   {/* Operador · 22 · Ler código QR */}
                   {/* <LerCodigoQrScreen /> */}
+                  {/* Operador · 22a · Permissão da câmara */}
+                  {/* <LerCodigoQrScreen estado="permissao" /> */}
                   {/* Fim das prévias */}
                 </AgricultorProvider>
               </ParcelasProvider>

@@ -4,7 +4,10 @@ import { AppText } from '../../components/AppText';
 import { colors } from '../../theme';
 import { Icon } from '../../agricultor/components/Icon';
 import type { IconName } from '../../agricultor/assets/icons';
+import { DialogoPermissao } from '../components/DialogoPermissao';
 import { NavegacaoOperador } from '../components/NavegacaoOperador';
+
+export type EstadoLeitorQr = 'procurar' | 'permissao';
 
 const fotografia = require('../../assets/acesso/2021_1791_imgImagemDeAbertura.png');
 
@@ -18,7 +21,8 @@ function Acao({ icon, label, ativa = false }: { icon: IconName; label: string; a
   </Pressable>;
 }
 
-export function LerCodigoQrScreen() {
+export function LerCodigoQrScreen({ estado = 'procurar' }: { estado?: EstadoLeitorQr }) {
+  const procurar = estado === 'procurar';
   return <View style={styles.safe}>
     <StatusBar barStyle="light-content" backgroundColor="#1A201C" />
     <ImageBackground source={fotografia} resizeMode="cover" style={styles.fundo} imageStyle={styles.imagem}>
@@ -29,12 +33,11 @@ export function LerCodigoQrScreen() {
           <AppText variant="caption" color="#D9E9DA">Aponte para o código afixado na parcela</AppText>
         </View>
         <View style={styles.mira}>
-          <Canto posicao="topoEsquerda" /><Canto posicao="topoDireita" /><Canto posicao="baseEsquerda" /><Canto posicao="baseDireita" />
-          <View style={styles.linha} />
+          <Canto posicao="topoEsquerda" /><Canto posicao="topoDireita" />{procurar && <><Canto posicao="baseEsquerda" /><Canto posicao="baseDireita" /><View style={styles.linha} /></>}
         </View>
-        <View style={styles.estado}>
+        {procurar && <View style={styles.estado}>
           <Icon name="scan" size={16} color={colors.surface} /><AppText variant="caption" color={colors.surface}>A procurar código...</AppText>
-        </View>
+        </View>}
         <View style={styles.acoes}>
           <Acao icon="flashlight" label="Lanterna" ativa />
           <Acao icon="keyboard" label="Código manual" />
@@ -43,6 +46,7 @@ export function LerCodigoQrScreen() {
       </SafeAreaView>
     </ImageBackground>
     <NavegacaoOperador ativa="Ler QR" />
+    {estado === 'permissao' && <DialogoPermissao titulo="“CampoVivo” pretende aceder à câmara" descricao="A câmara é usada apenas para ler os códigos QR afixados nas parcelas." recusar="Não permitir" permitir="Permitir" />}
   </View>;
 }
 
