@@ -42,6 +42,8 @@ import { EditarPlantacaoScreen } from './src/agricultor/parcelas/screens/EditarP
 import { MinhasTarefasScreen } from './src/operador/screens/MinhasTarefasScreen';
 import { LerCodigoQrScreen } from './src/operador/screens/LerCodigoQrScreen';
 import { ParcelaTarefaScreen } from './src/operador/screens/ParcelaTarefaScreen';
+import { OperadorProvider } from './src/operador/context/OperadorContext';
+import { ConcluirTarefaScreen } from './src/operador/screens/ConcluirTarefaScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -73,6 +75,7 @@ export default function App() {
             <CamposProvider>
               <ParcelasProvider>
                 <AgricultorProvider>
+                  <OperadorProvider>
                   {/* Deixe somente uma prévia descomentada entre todos os fluxos. */}
 
                   {/* Acesso e galeria */}
@@ -162,7 +165,10 @@ export default function App() {
                   {/* <LerCodigoQrScreen estado="naoReconhecido" /> */}
                   {/* Operador · 23 · P01 · Parcela e tarefa */}
                   {/* <ParcelaTarefaScreen /> */}
+                  {/* Operador · 24b · Concluir tarefa (folha) */}
+                  {/* <ConcluirTarefaScreen /> */}
                   {/* Fim das prévias */}
+                  </OperadorProvider>
                 </AgricultorProvider>
               </ParcelasProvider>
             </CamposProvider>
