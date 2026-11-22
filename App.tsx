@@ -39,6 +39,7 @@ import { EstatisticasParcelaScreen } from './src/agricultor/parcelas/screens/Est
 import { HistoricoParcelaScreen } from './src/agricultor/parcelas/screens/HistoricoParcelaScreen';
 import { TiposCultivoScreen } from './src/agricultor/parcelas/screens/TiposCultivoScreen';
 import { EditarPlantacaoScreen } from './src/agricultor/parcelas/screens/EditarPlantacaoScreen';
+import { MinhasTarefasScreen } from './src/operador/screens/MinhasTarefasScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -143,6 +144,9 @@ export default function App() {
                   {/* <OperadorRegistadoScreen /> */}
                   {/* <NotificacoesScreen /> */}
                   <PerfilScreen />
+                  {/* Operador · 21 · As minhas tarefas */}
+                  {/* <MinhasTarefasScreen /> */}
+                  {/* Fim das prévias */}
                 </AgricultorProvider>
               </ParcelasProvider>
             </CamposProvider>
