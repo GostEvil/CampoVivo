@@ -175,6 +175,8 @@ export default function App() {
                   {/* <ObservacaoScreen anexarAberto /> */}
                   {/* Operador · 24d · Tarefa concluída */}
                   {/* <ResultadoTarefaScreen /> */}
+                  {/* Operador · 24e · Guardado sem ligação */}
+                  {/* <ResultadoTarefaScreen offline /> */}
                   {/* Fim das prévias */}
                   </OperadorProvider>
                 </AgricultorProvider>
