@@ -157,6 +157,8 @@ export default function App() {
                   {/* <LerCodigoQrScreen estado="permissao" /> */}
                   {/* Operador · 22b · QR lido (parcela detetada) */}
                   {/* <LerCodigoQrScreen estado="lido" /> */}
+                  {/* Operador · 22c · QR não reconhecido */}
+                  {/* <LerCodigoQrScreen estado="naoReconhecido" /> */}
                   {/* Fim das prévias */}
                 </AgricultorProvider>
               </ParcelasProvider>

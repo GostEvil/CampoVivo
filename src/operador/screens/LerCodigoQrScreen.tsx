@@ -65,6 +65,12 @@ export function LerCodigoQrScreen({ estado = 'procurar' }: { estado?: EstadoLeit
       <Button label="Ver parcela e tarefa" icon={<Icon name="arrowRight" color={colors.surface} />} onPress={() => {}} />
       <Button label="Ler outro código" variant="outline" icon={<Icon name="scan" />} onPress={() => {}} />
     </FolhaInferior>}
+    {estado === 'naoReconhecido' && <FolhaInferior titulo="Código não reconhecido">
+      <Notice tone="danger" textVariant="caption" icon={<Icon name="alert" size={18} color={colors.red} />}>Este código QR não corresponde a nenhuma parcela da Veiga Verde, Lda.</Notice>
+      <AppText color={colors.secondary}>Confirme que está a ler a etiqueta da parcela e que o código não está danificado. Também pode introduzir o código impresso por baixo do QR.</AppText>
+      <Button label="Tentar novamente" icon={<Icon name="scan" color={colors.surface} />} onPress={() => {}} />
+      <Button label="Introduzir código manualmente" variant="outline" icon={<Icon name="keyboard" />} onPress={() => {}} />
+    </FolhaInferior>}
     {estado === 'permissao' && <DialogoPermissao titulo="“CampoVivo” pretende aceder à câmara" descricao="A câmara é usada apenas para ler os códigos QR afixados nas parcelas." recusar="Não permitir" permitir="Permitir" />}
   </View>;
 }
