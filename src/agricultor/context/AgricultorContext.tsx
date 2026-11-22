@@ -2,6 +2,7 @@ import { createContext, useState, type ReactNode } from 'react';
 import type { AgricultorDTOs } from '../types/AgricultorDTOs';
 import type { Notificacao } from '../types/DadosAgricultor';
 import { empresa, notificacoesIniciais } from '../constants/demonstracao';
+import { registarDTONaConsola } from '../../utils/registarDTONaConsola';
 
 type AgricultorContextValue = {
   ultimosDTOs: Partial<AgricultorDTOs>;
@@ -17,9 +18,12 @@ export function AgricultorProvider({ children }: { children: ReactNode }) {
   }>(() => ({ ultimosDTOs: {}, notificacoes: notificacoesIniciais.map(n => ({ ...n })) }));
 
   function registrarDTO<K extends 'criacaoTarefa' | 'registoOperador'>(tipo: K, dto: AgricultorDTOs[K]) {
+    registarDTONaConsola('Agricultor', tipo, dto);
     setEstado(atual => ({ ...atual, ultimosDTOs: { ...atual.ultimosDTOs, [tipo]: { ...dto } } }));
   }
   function marcarComoLidas() {
+    const idsPorLer = estado.notificacoes.filter(n => n.empresaId === empresa.id && !n.lida).map(n => n.id);
+    if (idsPorLer.length > 0) registarDTONaConsola('Agricultor', 'leituraNotificacoes', { empresaId: empresa.id, notificacaoIds: idsPorLer });
     setEstado(atual => {
       const notificacaoIds = atual.notificacoes.filter(n => n.empresaId === empresa.id && !n.lida).map(n => n.id);
       if (notificacaoIds.length === 0) return atual;

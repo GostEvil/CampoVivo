@@ -8,6 +8,7 @@ import type { EliminarTipoCultivoDTO } from '../dtos/EliminarTipoCultivoDTO';
 import type { CriarPlantacaoDTO } from '../dtos/CriarPlantacaoDTO';
 import type { EditarPlantacaoDTO } from '../dtos/EditarPlantacaoDTO';
 import type { AcaoPlantacaoDTO } from '../dtos/AcaoPlantacaoDTO';
+import { registarDTONaConsola } from '../../../utils/registarDTONaConsola';
 
 type ParcelasDTOs = {
   criarParcela: CriarParcelaDTO;
@@ -33,6 +34,7 @@ export function ParcelasProvider({ children }: { children: ReactNode }) {
   const [ultimosDTOs, setUltimosDTOs] = useState<Partial<ParcelasDTOs>>({});
 
   function registrarDTO<K extends keyof ParcelasDTOs>(tipo: K, dto: ParcelasDTOs[K]) {
+    registarDTONaConsola('Parcelas', tipo, dto);
     setUltimosDTOs(atual => ({ ...atual, [tipo]: { ...dto } }));
   }
 
