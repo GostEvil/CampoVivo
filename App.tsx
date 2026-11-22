@@ -50,6 +50,7 @@ import { PerfilOperadorScreen } from './src/operador/screens/PerfilOperadorScree
 import { AlertasOperadorScreen } from './src/operador/screens/AlertasOperadorScreen';
 import { EmpresasScreen } from './src/administrador/screens/EmpresasScreen';
 import { CamposAdminScreen } from './src/administrador/screens/CamposAdminScreen';
+import { UtilizadoresScreen } from './src/administrador/screens/UtilizadoresScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -189,6 +190,8 @@ export default function App() {
                   {/* <EmpresasScreen /> */}
                   {/* Administrador · 28 · Campos e detalhe */}
                   {/* <CamposAdminScreen /> */}
+                  {/* Administrador · 27 · Utilizadores */}
+                  {/* <UtilizadoresScreen /> */}
                   {/* Fim das prévias */}
                   </OperadorProvider>
                 </AgricultorProvider>
