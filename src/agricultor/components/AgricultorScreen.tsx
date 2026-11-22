@@ -6,9 +6,9 @@ import { colors, space } from '../../theme';
 import { Icon } from './Icon';
 import { NavegacaoInferior, type AbaAgricultor } from './NavegacaoInferior';
 
-export function AgricultorScreen({ title, subtitle, modal = false, back = false, aba, children }: {
+export function AgricultorScreen({ title, subtitle, modal = false, back = false, aba, navegacao, acaoCabecalho, children }: {
   title?: string; subtitle?: string; modal?: boolean; back?: boolean;
-  aba?: AbaAgricultor; children: ReactNode;
+  aba?: AbaAgricultor; navegacao?: ReactNode; acaoCabecalho?: ReactNode; children: ReactNode;
 }) {
   return <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.safe}>
     <StatusBar barStyle={title ? 'light-content' : 'dark-content'} backgroundColor={title ? colors.primaryDark : colors.background} />
@@ -20,13 +20,14 @@ export function AgricultorScreen({ title, subtitle, modal = false, back = false,
               <Icon name={modal ? 'close' : 'back'} color={colors.surface} />
             </Pressable>
             {modal && <View style={styles.handle} />}
+            {acaoCabecalho && <View style={styles.acao}>{acaoCabecalho}</View>}
           </View>}
           <AppText variant="title" color={colors.surface}>{title}</AppText>
           {subtitle && <AppText variant="caption" color="#D9E9DA">{subtitle}</AppText>}
         </SafeAreaView> : <SafeAreaView edges={['top']} />}
         <View style={styles.content}>{children}</View>
       </ScrollView>
-      {aba && <NavegacaoInferior ativa={aba} />}
+      {navegacao ?? (aba && <NavegacaoInferior ativa={aba} />)}
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
@@ -37,5 +38,6 @@ const styles = StyleSheet.create({
   header: { backgroundColor: colors.primaryDark, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, paddingHorizontal: space.screen, paddingTop: Platform.OS === 'web' ? 24 : 0, paddingBottom: 24, gap: 6 },
   headerControls: { flexDirection: 'row', alignItems: 'center', position: 'relative' },
   iconButton: { width: 44, height: 44, justifyContent: 'center' },
+  acao: { marginLeft: 'auto', width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   handle: { position: 'absolute', left: '43%', width: 44, height: 4, borderRadius: 4, backgroundColor: '#9DBDA3' },
 });
