@@ -46,6 +46,7 @@ import { OperadorProvider } from './src/operador/context/OperadorContext';
 import { ConcluirTarefaScreen } from './src/operador/screens/ConcluirTarefaScreen';
 import { ObservacaoScreen } from './src/operador/screens/ObservacaoScreen';
 import { ResultadoTarefaScreen } from './src/operador/screens/ResultadoTarefaScreen';
+import { PerfilOperadorScreen } from './src/operador/screens/PerfilOperadorScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -177,6 +178,8 @@ export default function App() {
                   {/* <ResultadoTarefaScreen /> */}
                   {/* Operador · 24e · Guardado sem ligação */}
                   {/* <ResultadoTarefaScreen offline /> */}
+                  {/* Operador · 25 · O meu perfil */}
+                  {/* <PerfilOperadorScreen /> */}
                   {/* Fim das prévias */}
                   </OperadorProvider>
                 </AgricultorProvider>
