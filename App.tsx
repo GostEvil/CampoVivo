@@ -45,6 +45,7 @@ import { ParcelaTarefaScreen } from './src/operador/screens/ParcelaTarefaScreen'
 import { OperadorProvider } from './src/operador/context/OperadorContext';
 import { ConcluirTarefaScreen } from './src/operador/screens/ConcluirTarefaScreen';
 import { ObservacaoScreen } from './src/operador/screens/ObservacaoScreen';
+import { ResultadoTarefaScreen } from './src/operador/screens/ResultadoTarefaScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -172,6 +173,8 @@ export default function App() {
                   {/* <ObservacaoScreen /> */}
                   {/* Operador · 24c · Anexar fotografia */}
                   {/* <ObservacaoScreen anexarAberto /> */}
+                  {/* Operador · 24d · Tarefa concluída */}
+                  {/* <ResultadoTarefaScreen /> */}
                   {/* Fim das prévias */}
                   </OperadorProvider>
                 </AgricultorProvider>
