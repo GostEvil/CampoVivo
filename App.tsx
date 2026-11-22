@@ -146,6 +146,8 @@ export default function App() {
                   <PerfilScreen />
                   {/* Operador · 21 · As minhas tarefas */}
                   {/* <MinhasTarefasScreen /> */}
+                  {/* Operador · 21b · Notificação push (nova tarefa) */}
+                  {/* <MinhasTarefasScreen push /> */}
                   {/* Fim das prévias */}
                 </AgricultorProvider>
               </ParcelasProvider>
