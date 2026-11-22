@@ -41,6 +41,7 @@ import { TiposCultivoScreen } from './src/agricultor/parcelas/screens/TiposCulti
 import { EditarPlantacaoScreen } from './src/agricultor/parcelas/screens/EditarPlantacaoScreen';
 import { MinhasTarefasScreen } from './src/operador/screens/MinhasTarefasScreen';
 import { LerCodigoQrScreen } from './src/operador/screens/LerCodigoQrScreen';
+import { ParcelaTarefaScreen } from './src/operador/screens/ParcelaTarefaScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -159,6 +160,8 @@ export default function App() {
                   {/* <LerCodigoQrScreen estado="lido" /> */}
                   {/* Operador · 22c · QR não reconhecido */}
                   {/* <LerCodigoQrScreen estado="naoReconhecido" /> */}
+                  {/* Operador · 23 · P01 · Parcela e tarefa */}
+                  {/* <ParcelaTarefaScreen /> */}
                   {/* Fim das prévias */}
                 </AgricultorProvider>
               </ParcelasProvider>
