@@ -44,6 +44,7 @@ import { LerCodigoQrScreen } from './src/operador/screens/LerCodigoQrScreen';
 import { ParcelaTarefaScreen } from './src/operador/screens/ParcelaTarefaScreen';
 import { OperadorProvider } from './src/operador/context/OperadorContext';
 import { ConcluirTarefaScreen } from './src/operador/screens/ConcluirTarefaScreen';
+import { ObservacaoScreen } from './src/operador/screens/ObservacaoScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -167,6 +168,8 @@ export default function App() {
                   {/* <ParcelaTarefaScreen /> */}
                   {/* Operador · 24b · Concluir tarefa (folha) */}
                   {/* <ConcluirTarefaScreen /> */}
+                  {/* Operador · 24 · Concluir e observar (modal) */}
+                  {/* <ObservacaoScreen /> */}
                   {/* Fim das prévias */}
                   </OperadorProvider>
                 </AgricultorProvider>
