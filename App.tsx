@@ -48,6 +48,7 @@ import { ObservacaoScreen } from './src/operador/screens/ObservacaoScreen';
 import { ResultadoTarefaScreen } from './src/operador/screens/ResultadoTarefaScreen';
 import { PerfilOperadorScreen } from './src/operador/screens/PerfilOperadorScreen';
 import { AlertasOperadorScreen } from './src/operador/screens/AlertasOperadorScreen';
+import { EmpresasScreen } from './src/administrador/screens/EmpresasScreen';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -183,6 +184,8 @@ export default function App() {
                   {/* <PerfilOperadorScreen /> */}
                   {/* Operador · 25b · Alertas */}
                   {/* <AlertasOperadorScreen /> */}
+                  {/* Administrador · 26 · Empresas */}
+                  {/* <EmpresasScreen /> */}
                   {/* Fim das prévias */}
                   </OperadorProvider>
                 </AgricultorProvider>
