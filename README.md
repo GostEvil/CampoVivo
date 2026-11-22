@@ -1,6 +1,6 @@
 # CampoVivo
 
-Aplicativo React Native com Expo e TypeScript. Inclui uma galeria de componentes e as prévias de Acesso e Agricultor (Campos e mapa; Tarefas, Equipa e Conta) da primeira Sprint.
+Aplicativo React Native com Expo e TypeScript. Inclui uma galeria de componentes e as prévias de Acesso e Agricultor (Campos e mapa; Parcelas e plantações; Tarefas, Equipa e Conta) da primeira Sprint.
 
 ## Plano
 
@@ -11,9 +11,13 @@ Aplicativo React Native com Expo e TypeScript. Inclui uma galeria de componentes
 
 A galeria usa `useState` e `useEffect`. Os exemplos ficam em memória durante a execução.
 
+## Selecionar uma prévia
+
+No `App.tsx`, deixe somente uma opção descomentada entre todos os fluxos, dentro dos Providers aninhados `AcessoProvider`, `CamposProvider`, `ParcelasProvider` e `AgricultorProvider`. Perfil é a prévia ativa; todas as telas e variantes de Acesso, Campos, Parcelas, Plantações, Tarefas, Equipa, Conta e galeria continuam disponíveis por comentário.
+
 ## Sprint 1 — Acesso
 
-As oito telas/estados de Acesso estão em `src/acesso/screens/`, com um componente de tela por arquivo e o erro de login como variante de `EntrarScreen`. No `App.tsx`, deixe somente uma opção descomentada entre todos os fluxos, dentro dos Providers aninhados `AcessoProvider`, `CamposProvider` e `AgricultorProvider`. Perfil é a prévia ativa; todas as opções de Acesso, Campos, Tarefas, Equipa, Conta e galeria continuam disponíveis por comentário.
+As oito telas/estados de Acesso estão em `src/acesso/screens/`, com um componente de tela por arquivo e o erro de login como variante de `EntrarScreen`.
 
 Os formulários usam `useState`, validam os dados e registram DTOs tipados em memória usando `useContext`. O reenvio de email usa `useEffect` para o temporizador com limpeza. Não há backend, navegação ou persistência. Dados pessoais e empresa são submissões independentes.
 
@@ -21,9 +25,9 @@ Inspecione `ultimosDTOs` no estado de `AcessoProvider` pelo React DevTools. A su
 
 Consulte [REGRAS_DESENVOLVIMENTO.md](./REGRAS_DESENVOLVIMENTO.md) para as regras da Sprint, exemplos dos hooks, contratos e checklist das próximas telas.
 
-## Sprint 1 — Agricultor
+## Sprint 1 — Agricultor · Tarefas, Equipa e Conta
 
-Os nove estados do Figma estão em oito telas em `src/agricultor/screens/`: Tarefas, Criar tarefa, Tarefa atribuída, Equipa, Registar operador, Operador registado, Notificações e Perfil. A seleção de parcela é a variante `<CriarTarefaScreen selecionarParcela />`, inicialmente preenchida e com seletor aberto. Cada opção está listada no `App.tsx`; deixe somente uma descomentada.
+Os nove estados do Figma estão em oito telas em `src/agricultor/screens/`: Tarefas, Criar tarefa, Tarefa atribuída, Equipa, Registar operador, Operador registado, Notificações e Perfil. A seleção de parcela é a variante `<CriarTarefaScreen selecionarParcela />`, inicialmente preenchida e com seletor aberto.
 
 Os formulários normais começam com os textos vazios. Seletores funcionam dentro da tela; confirmar aplica a escolha, cancelar preserva o valor anterior. Tarefas permite filtrar por estado; Equipa permite pesquisar por nome/email e selecionar um operador. Notificações permite filtrar e marcar como lidas, atualizando também o contador de Perfil em memória. A data de referência das fixtures é 11/10/2026.
 
@@ -48,11 +52,19 @@ Os componentes genéricos permanecem em `src/components/`, o tema em `src/theme.
 
 ## Sprint 1 — Agricultor · Campos e mapa
 
-O `App.tsx` mantém as opções de **04 · Os seus campos** até **07b · Eliminar campo**. Comente a opção ativa em qualquer fluxo e descomente uma prévia por vez. Além dos estados **04 a 07b** do Figma, a tela **07** tem uma variante de criação com o formulário vazio.
+As prévias **04 · Os seus campos** até **07b · Eliminar campo** estão disponíveis no `App.tsx`. A tela **07 · Editar campo** também tem uma variante de criação com o formulário vazio.
 
 O módulo está em `src/agricultor/campos/`. Listas, mapas e indicadores usam dados locais fictícios. Guardar um campo, confirmar coordenadas ou confirmar a eliminação registra o DTO em `ultimosDTOs` do `CamposProvider`, inspecionável no React DevTools. Os painéis 07a e 07b abrem diretamente pela seleção no `App.tsx`. A lista demonstrativa permanece disponível após as submissões.
 
 Os assets do Figma ficam em `src/assets/campos/`. Execute `node scripts/prepare-campos-assets.cjs` após alterar os SVGs originais.
+
+## Sprint 1 — Agricultor · Parcelas e plantações
+
+Estão disponíveis no `App.tsx` as telas **08 a 14b** e a variante de criação de **10 · Editar parcela**. Os painéis **09c** e **11** abrem diretamente pela seleção da prévia.
+
+O módulo está em `src/agricultor/parcelas/`. Os formulários e confirmações registram o último DTO válido por ação em `ParcelasProvider.ultimosDTOs`, inspecionável no React DevTools. O QR, as leituras e o histórico são ilustrativos. Na prévia **14b**, selecione P04 para testar a criação numa parcela livre.
+
+Os assets de Parcelas ficam em `src/assets/parcelas/`. Execute `node scripts/prepare-parcelas-assets.cjs` após alterar os SVGs originais.
 
 ## Executar
 
@@ -65,8 +77,10 @@ Abra o projeto no Expo Go compatível com o SDK 54. Para um emulador Android já
 
 Execute `npm run typecheck` para verificar os tipos.
 
-Execute `node scripts/check-access-validation.cjs` e `node scripts/check-campos-validation.cjs` para conferir os cenários válidos e inválidos dos formulários. Para verificar o bundle web, use `npx expo export --platform web`.
+Execute `node scripts/check-access-validation.cjs`, `node scripts/check-campos-validation.cjs` e `node scripts/check-parcelas-validation.cjs` para conferir os cenários válidos e inválidos dos formulários desses fluxos.
 
 Execute `node scripts/check-agricultor-validation.cjs` para conferir datas/horas, âmbitos, vínculos de empresa e confirmação da senha do operador.
 
 Execute `node scripts/check-agricultor-interactions.cjs` para verificar os eventos reais de submissão, os DTOs em memória, seletores, pesquisa, filtros e leitura de notificações. O script usa um adaptador de hooks nos testes de eventos e também renderiza as nove composições com React/React Native Web reais; não substitui a conferência visual e de teclado em um dispositivo.
+
+Para verificar o bundle web, use `npx expo export --platform web`.

@@ -1,10 +1,10 @@
 # Regras de desenvolvimento — CampoVivo
 
-Este guia registra as decisões aplicadas aos fluxos de Acesso e Agricultor (Campos e mapa; Tarefas, Equipa e Conta) e orienta os próximos desenvolvedores. A base é React Native com Expo e TypeScript; os layouts seguem o arquivo CampoVivo no Figma.
+Este guia registra as decisões aplicadas aos fluxos de Acesso e Agricultor (Campos e mapa; Parcelas e plantações; Tarefas, Equipa e Conta) e orienta os próximos desenvolvedores. A base é React Native com Expo e TypeScript; os layouts seguem o arquivo CampoVivo no Figma.
 
 ## Limites da Sprint 1
 
-- Implementar as telas e estados locais das seções Acesso, Agricultor · Campos e mapa e os nove estados de Agricultor · Tarefas, equipa e conta.
+- Implementar as telas e estados locais de Acesso, Agricultor · Campos e mapa, Agricultor · Parcelas e plantações e os nove estados de Agricultor · Tarefas, equipa e conta.
 - Não chamar backend: não usar fetch, Axios, endpoints, serviços de autenticação ou envio real de emails.
 - Não implementar navegação. Cada tela funciona sozinha; links de navegação permanecem sem ação e sem avisos.
 - Não persistir dados: não usar AsyncStorage, localStorage ou banco de dados.
@@ -74,16 +74,19 @@ Validar email, obrigatoriedade, telefone com 9 a 15 dígitos, NIF com 9 dígitos
 
 ## Seleção das telas
 
-Em `App.tsx`, dentro dos Providers aninhados `AcessoProvider`, `CamposProvider` e `AgricultorProvider`, deixar somente uma tela descomentada entre todos os fluxos. Todas as opções já estão importadas e listadas. Não deixar duas prévias ativas em Providers irmãos: todas compartilham a mesma área de exibição.
+Em `App.tsx`, dentro dos Providers aninhados `AcessoProvider`, `CamposProvider`, `ParcelasProvider` e `AgricultorProvider`, deixar somente uma tela descomentada entre todos os fluxos. Todas as opções já estão importadas e listadas e compartilham a mesma área de exibição.
 
 ```tsx
 <AcessoProvider>
   <CamposProvider>
-    <AgricultorProvider>
-      {/* <EntrarScreen /> */}
-      {/* <OsSeusCamposScreen /> */}
-      <PerfilScreen />
-    </AgricultorProvider>
+    <ParcelasProvider>
+      <AgricultorProvider>
+        {/* <EntrarScreen /> */}
+        {/* <OsSeusCamposScreen /> */}
+        {/* <ParcelasScreen /> */}
+        <PerfilScreen />
+      </AgricultorProvider>
+    </ParcelasProvider>
   </CamposProvider>
 </AcessoProvider>
 ```
