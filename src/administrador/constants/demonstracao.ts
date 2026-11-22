@@ -12,3 +12,11 @@ export const empresasAdmin: readonly EmpresaAdmin[] = [
 ];
 
 export const totaisAdmin = { empresas: 3, utilizadores: 10, campos: 7 };
+
+export type CampoAdmin = { id: string; nome: string; localidade: string; empresaId: string; area: string; parcelas: number };
+
+export const camposAdmin: readonly CampoAdmin[] = [
+  { id: 'quinta-da-veiga', nome: 'Quinta da Veiga', localidade: 'Bragança', empresaId: 'veiga-verde', area: '12,4 ha', parcelas: 4 },
+  { id: 'campo-da-ribeira', nome: 'Campo da Ribeira', localidade: 'Chaves', empresaId: 'hortas-norte', area: '9,1 ha', parcelas: 5 },
+  { id: 'quinta-do-rio', nome: 'Quinta do Rio', localidade: 'Vila Real', empresaId: 'terra-douro', area: '7,6 ha', parcelas: 3 },
+];
