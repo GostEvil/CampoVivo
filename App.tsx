@@ -170,6 +170,8 @@ export default function App() {
                   {/* <ConcluirTarefaScreen /> */}
                   {/* Operador · 24 · Concluir e observar (modal) */}
                   {/* <ObservacaoScreen /> */}
+                  {/* Operador · 24c · Anexar fotografia */}
+                  {/* <ObservacaoScreen anexarAberto /> */}
                   {/* Fim das prévias */}
                   </OperadorProvider>
                 </AgricultorProvider>
