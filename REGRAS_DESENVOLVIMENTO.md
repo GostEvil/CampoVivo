@@ -174,3 +174,53 @@ Registar operador aplica os mesmos critérios de nome/email/telefone/senha do ca
 ### Verificação do módulo
 
 Executar TypeScript, os scripts de validação de Acesso e Agricultor, `node scripts/check-agricultor-interactions.cjs` e o build web. O teste de interações verifica eventos/DTOs com um adaptador de hooks e a composição das nove opções com React/React Native Web. Conferir também os nove estados visualmente no dispositivo, teclado/rolagem, confirmação/cancelamento dos seletores, filtros, pesquisa e visibilidade das senhas. Verificar erros de vínculo entre destinos, parcela livre, datas impossíveis, horas inválidas e confirmação da senha. Senhas nunca devem aparecer em logs, avisos ou documentação.
+
+## Exceções: Operador e Administrador
+
+Estas exceções valem **só** para `src/operador/` (ecrãs 21 a 25b) e `src/administrador/` (ecrãs 26 a 29). Acesso e Agricultor seguem as regras anteriores. Mantêm-se: sem backend, sem navegação, sem persistência, sem `any` e palavras-passe nunca visíveis na consola.
+
+| Regra geral | Exceção nestes perfis |
+| --- | --- |
+| Não imprimir DTOs; inspecionar pelo React DevTools. | Todo o DTO criado, submetido, alterado ou lido é impresso com `registarDTONaConsola`, que mascara palavras-passe. |
+| Sem registos de interação. | Todas as interações são impressas com `registarAcaoNaConsola(modulo, ecra, acao, dados?)`, com o mesmo mascaramento. |
+| Sem pedidos ao backend. | Continua sem `fetch`; os pedidos que seriam feitos são descritos com `registarPedidoNaConsola` (método, rota, query e nome do DTO do corpo). |
+| Não instalar bibliotecas apenas para organizar. | É permitido instalar `expo-camera` para o leitor QR do ecrã 22. |
+| Context só com estado partilhado. | O Administrador passa a ter `AdministradorContext` (DTOs de consulta e empresa selecionada). |
+| Botões de navegação sem ação. | Continuam sem navegar, mas registam o toque (incluindo Terminar sessão, Voltar/Fechar e a barra inferior). |
+
+### Consola
+
+- Formato: `[Operador][22 · Ler QR] Ação "lanterna": { ligada: true }`. Os nomes dos ecrãs estão em `constants/ecras.ts` de cada módulo.
+- Registar no handler do evento, nunca durante a renderização, e uma só linha de ação por interação. O resultado da validação vai nos dados dessa linha (`errosDeValidacao`), não numa segunda linha.
+- Registar: botões, cartões, separadores, ícones e opções; filtros; texto escrito (a cada alteração); caixas de confirmação; abrir, escolher, confirmar e cancelar seletores e folhas; seleção de parcela; marcar alertas como lidos; abertura e fecho do ecrã; eventos da câmara.
+- Os Contexts expõem `registarAcao` e `registarPedido`. Os ecrãs usam `useRegistoEcra(ecra, rotaInicial?)`, que regista a abertura, o GET inicial e o fecho (limpeza do `useEffect`) e devolve `registar` e `pedido` já associados ao ecrã.
+- Os componentes não chamam Contexts: recebem callbacks opcionais (`BarraNavegacao.onSelecionar`, `OpcaoConta.onPress`, `AgricultorScreen.onFecharOuVoltar`, `SeletorModal.onSelecionarOpcao`, `PesquisaCampos.rotuloFiltros`, `DialogoPermissao.onPermitir/onRecusar`). Sem essas props, o Agricultor comporta-se como antes.
+
+### Pedidos simulados
+
+| Situação | Pedido |
+| --- | --- |
+| Abrir um ecrã de lista ou perfil | Um `GET` (ex.: `/operadores/joao/tarefas`, `/admin/empresas`, `/utilizador/me`). |
+| Separadores e pesquisa por texto | Nenhum: os dados já estão carregados e filtram no cliente, durante a renderização. |
+| Filtros com "Aplicar" ou confirmação de seletor | Um `GET` com os filtros como query params (`?empresaId=&tipo=`). |
+| Submeter formulário | `POST`/`PATCH` depois da validação, com o DTO no corpo. |
+| Ação rápida (marcar como lidas) | `PATCH` imediato com atualização otimista no Context. |
+| Ler um QR | Um só `GET /parcelas/:id?operadorId=` com a parcela e as tarefas (sem N+1). |
+
+As rotas estão em `constants/rotas.ts`. O backend, quando existir, volta a validar tudo.
+
+### Hooks nestes perfis
+
+- `useState`: campos, filtros pendentes e aplicados, pesquisa, seleções, erros, folhas, seletores e estado do leitor QR.
+- `useContext`: sempre por `useOperador()` / `useAdministrador()`. O Operador guarda as notificações; os contadores dos ecrãs 21, 25 e 25b derivam delas.
+- `useEffect`: só para efeitos reais (registo de abertura/fecho do ecrã, permissão e ciclo de vida da câmara), com limpeza. As listas filtradas são calculadas na renderização com as funções puras de `administrador/validators/filtrarConsulta.ts`.
+
+### Formulários do Operador
+
+- 24 e 24b começam vazios e sem confirmação marcada; o estado do Figma é a prop `demonstrarPreenchido`.
+- A data de colheita usa `dataParaISO` do Agricultor: rejeita dias impossíveis e trata anos bissextos; no DTO segue como `YYYY-MM-DD` ou `null`.
+- Dados demonstrativos ficam em `constants/demonstracao.ts`; cores fixas do leitor QR e do diálogo de permissão em `theme.ts` (`leitorQr`, `dialogoSistema`).
+
+### Verificação
+
+Além das verificações anteriores, executar `node scripts/check-operador-validation.cjs`, `node scripts/check-administrador-validation.cjs`, `node scripts/check-registo-consola.cjs` e `node scripts/check-perfis-interactions.cjs`.
