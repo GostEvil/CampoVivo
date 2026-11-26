@@ -1,7 +1,7 @@
 const campoSensivel = /palavra.?passe|senha|password/i;
 
-// Cópia do DTO com as palavras-passe mascaradas: nunca se imprimem credenciais na consola.
-function mascarar(valor: unknown): unknown {
+// Cópia do valor com as palavras-passe mascaradas: nunca se imprimem credenciais na consola.
+export function mascarar(valor: unknown): unknown {
   if (Array.isArray(valor)) return valor.map(mascarar);
   if (valor && typeof valor === 'object') {
     return Object.fromEntries(Object.entries(valor).map(([chave, v]) => [chave, campoSensivel.test(chave) ? '***' : mascarar(v)]));

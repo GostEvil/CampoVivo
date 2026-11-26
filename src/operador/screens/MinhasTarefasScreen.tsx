@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -12,11 +12,21 @@ import { CartaoTarefa, rotuloEstado, tomEstado } from '../components/CartaoTaref
 import { IconeDestaque } from '../components/IconeDestaque';
 import { OperadorScreen } from '../components/OperadorScreen';
 import { PushNotificacao } from '../components/PushNotificacao';
+import type { AbaOperador } from '../components/NavegacaoOperador';
 import { dataExtensoDemonstracao, operador, subtituloOperador, tarefasOperador, totalTarefasDia } from '../constants/demonstracao';
-import type { EstadoTarefaOperador } from '../types/DadosOperador';
+import { ecrasOperador } from '../constants/ecras';
+import { rotasOperador } from '../constants/rotas';
+import { useOperador } from '../hooks/useOperador';
+import { useRegistoEcra } from '../hooks/useRegistoEcra';
+import type { EstadoTarefaOperador, TarefaOperador } from '../types/DadosOperador';
 
 export function MinhasTarefasScreen({ push = false, vazio = false }: { push?: boolean; vazio?: boolean }) {
+  const ecraAtual = vazio ? ecrasOperador.tarefasVazio : push ? ecrasOperador.tarefasPush : ecrasOperador.tarefas;
+  // Um só GET ao abrir; os separadores filtram no cliente, sem novos pedidos.
+  const { registar } = useRegistoEcra(ecraAtual, rotasOperador.tarefas);
+  const { notificacoes } = useOperador();
   const [estado, setEstado] = useState<EstadoTarefaOperador>('pendente');
+  const porLer = notificacoes.filter(n => !n.lida).length;
   const tarefas = vazio ? [] : tarefasOperador;
   const contar = (e: EstadoTarefaOperador) => tarefas.filter(t => t.estado === e).length;
   const concluidas = vazio ? totalTarefasDia : contar('concluida');
@@ -26,9 +36,19 @@ export function MinhasTarefasScreen({ push = false, vazio = false }: { push?: bo
     { value: 'emCurso' as const, label: `Em curso (${contar('emCurso')})` },
     { value: 'concluida' as const, label: vazio ? `Concluídas (${concluidas})` : 'Concluídas' },
   ];
-  const filtros = <Filtros label="Estado das tarefas" opcoes={opcoes} valor={estado} onChange={setEstado} />;
+
+  function mudarEstado(novo: EstadoTarefaOperador) {
+    registar('separador de estado', { estado: novo, filtradoNoCliente: true });
+    setEstado(novo);
+  }
+  function abrirTarefa(tarefa: TarefaOperador) {
+    registar('cartão de tarefa', { tarefaId: tarefa.id, parcelaId: tarefa.parcelaId });
+  }
+  const navegar = (aba: AbaOperador) => registar('barra de navegação', { aba });
+
+  const filtros = <Filtros label="Estado das tarefas" opcoes={opcoes} valor={estado} onChange={mudarEstado} />;
   const ecra = vazio
-    ? <OperadorScreen title="As minhas tarefas" subtitle={subtituloOperador} aba="Tarefas">
+    ? <OperadorScreen title="As minhas tarefas" subtitle={subtituloOperador} aba="Tarefas" onSelecionarAba={navegar}>
       {filtros}
       <View style={styles.vazio}>
         <IconeDestaque icon="clipboardCheck" />
@@ -36,24 +56,24 @@ export function MinhasTarefasScreen({ push = false, vazio = false }: { push?: bo
         <AppText color={colors.secondary} style={styles.centro}>Não tem tarefas pendentes. Quando o agricultor lhe atribuir uma nova tarefa, recebe uma notificação.</AppText>
       </View>
       <Notice tone="success" textVariant="caption" icon={<Icon name="circleCheck" size={18} />}>Hoje concluiu {concluidas} tarefas na Quinta da Veiga.</Notice>
-      <Button label="Ler código QR de uma parcela" variant="soft" icon={<Icon name="scan" />} onPress={() => {}} />
+      <Button label="Ler código QR de uma parcela" variant="soft" icon={<Icon name="scan" />} onPress={() => registar('Ler código QR de uma parcela')} />
     </OperadorScreen>
-    : <OperadorScreen title="As minhas tarefas" subtitle={subtituloOperador} aba="Tarefas">
+    : <OperadorScreen title="As minhas tarefas" subtitle={subtituloOperador} aba="Tarefas" onSelecionarAba={navegar}>
       <Card style={styles.resumo}>
         <View style={styles.row}><AppText variant="subtitle" style={styles.grow}>O seu dia no campo</AppText><StatusBadge label={dataExtensoDemonstracao} tone="success" /></View>
         <AppText>{concluidas} de {totalTarefasDia} tarefas do dia concluída</AppText>
         <View style={styles.barra}><View style={[styles.progresso, { width: `${(concluidas / totalTarefasDia) * 100}%` }]} /></View>
       </Card>
-      <Notice tone="info" textVariant="caption" icon={<Icon name="info" size={18} color={colors.infoText} />}>Nova atribuição de Ana: Regar P01 hoje às 16:00. 1 notificação por ler.</Notice>
+      {porLer > 0 && <Notice tone="info" textVariant="caption" icon={<Icon name="info" size={18} color={colors.infoText} />}>Nova atribuição de Ana: Regar P01 hoje às 16:00. {porLer} {porLer === 1 ? 'notificação' : 'notificações'} por ler.</Notice>}
       {filtros}
       <AppText variant="subtitle">Atribuídas a si</AppText>
       {visiveis.map(t => t.estado === 'emCurso'
-        ? <Card key={t.id} style={styles.curso}>
+        ? <Pressable key={t.id} accessibilityRole="button" onPress={() => abrirTarefa(t)}><Card style={styles.curso}>
           <View style={styles.row}><AppText variant="action" style={styles.grow}>{t.titulo}</AppText><StatusBadge label={rotuloEstado[t.estado]} tone={tomEstado[t.estado]} /></View>
           <AppText variant="caption" color={colors.secondary}>{t.campo} · {t.prazo} · {operador.nome}</AppText>
           <AppText variant="caption">{t.descricao}</AppText>
-        </Card>
-        : <CartaoTarefa key={t.id} tarefa={t} operador={operador.nome} />)}
+        </Card></Pressable>
+        : <CartaoTarefa key={t.id} tarefa={t} operador={operador.nome} onPress={() => abrirTarefa(t)} />)}
       {visiveis.length === 0 && <AppText color={colors.secondary}>Não existem tarefas neste estado.</AppText>}
       <AppText variant="caption" color={colors.secondary}>Consulte a parcela pela tarefa ou através do seu código QR.</AppText>
     </OperadorScreen>;

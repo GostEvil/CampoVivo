@@ -35,3 +35,23 @@ export const utilizadoresAdmin: readonly UtilizadorAdmin[] = [
   { id: 'bruno', nome: 'Bruno Pinto', iniciais: 'BP', tipo: 'Operador', empresaId: 'terra-douro', email: 'bruno@terradodouro.pt', telemovel: '+351 910 123 456' },
   { id: 'ines', nome: 'Inês Rocha', iniciais: 'IR', tipo: 'Operador', empresaId: 'terra-douro', email: 'ines@terradodouro.pt', telemovel: '+351 911 234 567' },
 ];
+
+export const localidadesAdmin: readonly string[] = Array.from(new Set(empresasAdmin.map(e => e.localidade)));
+
+// Ecrã 29 · Perfil (textos do Figma).
+export const administrador = {
+  nome: 'Rita Santos', iniciais: 'RS', email: 'admin@campovivo.pt',
+  tipoConta: 'Administrador (registo direto na base de dados)', ultimoAcesso: 'Hoje, 08:42',
+};
+export const resumoPerfilAdmin = {
+  empresas: '3 empresas · 1 com alerta',
+  utilizadores: '3 agricultores · 7 operadores',
+  campos: '7 campos · 26 parcelas',
+};
+
+// Ecrã 28 · detalhe da parcela P01 (dados simulados do Figma); as restantes mostram o resumo do mapa.
+export const detalheP01Admin = {
+  area: '3,2 ha', crescimento: 'Vegetativo · 65%', plantadaEm: '12 ago. 2026', colheitaPrevista: '20 nov. 2026',
+  medicoes: 'Humidade 42% · 18 °C · pH 6,4', nota: 'Dados simulados · 1 plantação ativa',
+};
+export const legendaParcelasAdmin = 'P02 Cebolas · P03 Cenouras · P04 Livre. O administrador consulta os dados sem editar campos, parcelas ou plantações.';

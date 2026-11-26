@@ -43,6 +43,7 @@ import { MinhasTarefasScreen } from './src/operador/screens/MinhasTarefasScreen'
 import { LerCodigoQrScreen } from './src/operador/screens/LerCodigoQrScreen';
 import { ParcelaTarefaScreen } from './src/operador/screens/ParcelaTarefaScreen';
 import { OperadorProvider } from './src/operador/context/OperadorContext';
+import { AdministradorProvider } from './src/administrador/context/AdministradorContext';
 import { ConcluirTarefaScreen } from './src/operador/screens/ConcluirTarefaScreen';
 import { ObservacaoScreen } from './src/operador/screens/ObservacaoScreen';
 import { ResultadoTarefaScreen } from './src/operador/screens/ResultadoTarefaScreen';
@@ -84,6 +85,7 @@ export default function App() {
               <ParcelasProvider>
                 <AgricultorProvider>
                   <OperadorProvider>
+                  <AdministradorProvider>
                   {/* Deixe somente uma prévia descomentada entre todos os fluxos. */}
 
                   {/* Acesso e galeria */}
@@ -175,8 +177,12 @@ export default function App() {
                   {/* <ParcelaTarefaScreen /> */}
                   {/* Operador · 24b · Concluir tarefa (folha) */}
                   {/* <ConcluirTarefaScreen /> */}
+                  {/* Operador · 24b · Estado preenchido do Figma */}
+                  {/* <ConcluirTarefaScreen demonstrarPreenchido /> */}
                   {/* Operador · 24 · Concluir e observar (modal) */}
                   {/* <ObservacaoScreen /> */}
+                  {/* Operador · 24 · Estado preenchido do Figma */}
+                  {/* <ObservacaoScreen demonstrarPreenchido /> */}
                   {/* Operador · 24c · Anexar fotografia */}
                   {/* <ObservacaoScreen anexarAberto /> */}
                   {/* Operador · 24d · Tarefa concluída */}
@@ -196,6 +202,7 @@ export default function App() {
                   {/* Administrador · 29 · Perfil */}
                   {/* <PerfilAdministradorScreen /> */}
                   {/* Fim das prévias */}
+                  </AdministradorProvider>
                   </OperadorProvider>
                 </AgricultorProvider>
               </ParcelasProvider>

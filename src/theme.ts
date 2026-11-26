@@ -39,3 +39,23 @@ export const statusTones = {
 };
 
 export type StatusTone = keyof typeof statusTones;
+
+// Leitor QR (ecrã 22): sobreposição escura sobre a câmara.
+export const leitorQr = {
+  fundo: '#1A201C',
+  textoSecundario: '#D9E9DA',
+  textoAcao: '#E8EEE9',
+  escurecer: 'rgba(15, 25, 18, 0.62)',
+  linha: '#BFE3C4',
+  brilhoLinha: 'rgba(191, 227, 196, 0.9)',
+  linhaInativa: 'rgba(255, 255, 255, 0.55)',
+  etiqueta: 'rgba(26, 32, 28, 0.6)',
+};
+
+// Diálogo de permissão com o aspeto do sistema (ecrã 22a).
+export const dialogoSistema = {
+  azul: '#0A7AFF',
+  fundo: 'rgba(246, 246, 248, 0.97)',
+  separador: 'rgba(60, 60, 67, 0.29)',
+  sobreposicao: 'rgba(0, 0, 0, 0.4)',
+};

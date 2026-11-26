@@ -7,34 +7,44 @@ import { Filtros } from '../../agricultor/components/Filtros';
 import { Icon } from '../../agricultor/components/Icon';
 import { CartaoAlerta } from '../components/CartaoAlerta';
 import { OperadorScreen } from '../components/OperadorScreen';
-import { notificacoesOperador, operador, subtituloOperador } from '../constants/demonstracao';
+import { subtituloOperador } from '../constants/demonstracao';
+import { ecrasOperador } from '../constants/ecras';
+import { rotasOperador } from '../constants/rotas';
 import { useOperador } from '../hooks/useOperador';
+import { useRegistoEcra } from '../hooks/useRegistoEcra';
+
+type FiltroAlertas = 'todas' | 'naoLidas';
 
 export function AlertasOperadorScreen() {
-  const { registrarDTO } = useOperador();
-  const [filtro, setFiltro] = useState<'todas' | 'naoLidas'>('todas');
-  const [lidas, setLidas] = useState<readonly string[]>(() => notificacoesOperador.filter(n => n.lida).map(n => n.id));
-  const alertas = notificacoesOperador.map(n => ({ ...n, lida: lidas.includes(n.id) }));
-  const naoLidas = alertas.filter(n => !n.lida);
-  const visiveis = alertas.filter(n => filtro === 'todas' || !n.lida);
+  const { registar, pedido } = useRegistoEcra(ecrasOperador.alertas, rotasOperador.notificacoes);
+  const { notificacoes, marcarComoLidas } = useOperador();
+  const [filtro, setFiltro] = useState<FiltroAlertas>('todas');
+  const naoLidas = notificacoes.filter(n => !n.lida);
+  const visiveis = notificacoes.filter(n => filtro === 'todas' || !n.lida);
   const dias = (['Hoje', 'Ontem'] as const).filter(dia => visiveis.some(n => n.dia === dia));
 
-  function marcarComoLidas() {
+  function mudarFiltro(novo: FiltroAlertas) {
+    registar('separador de alertas', { filtro: novo, filtradoNoCliente: true });
+    setFiltro(novo);
+  }
+  function marcarLidas() {
+    registar('marcar como lidas', { notificacaoIds: naoLidas.map(n => n.id) });
     if (naoLidas.length === 0) return;
-    registrarDTO('leituraAlertas', { operadorId: operador.id, notificacaoIds: naoLidas.map(n => n.id) });
-    setLidas(alertas.map(n => n.id));
+    // Ação rápida: PATCH imediato com atualização otimista do estado no Context.
+    pedido({ metodo: 'PATCH', rota: rotasOperador.marcarLidas, corpo: 'leituraAlertas' });
+    marcarComoLidas();
   }
 
-  return <OperadorScreen title="Alertas" subtitle={subtituloOperador} aba="Alertas">
-    <Filtros label="Filtrar alertas" valor={filtro} onChange={setFiltro} opcoes={[{ value: 'todas', label: 'Todas' }, { value: 'naoLidas', label: `Não lidas (${naoLidas.length})` }]} />
+  return <OperadorScreen title="Alertas" subtitle={subtituloOperador} aba="Alertas" onSelecionarAba={aba => registar('barra de navegação', { aba })}>
+    <Filtros label="Filtrar alertas" valor={filtro} onChange={mudarFiltro} opcoes={[{ value: 'todas', label: 'Todas' }, { value: 'naoLidas', label: `Não lidas (${naoLidas.length})` }]} />
     {dias.map((dia, indice) => <View key={dia} style={styles.grupo}>
       <View style={styles.linha}>
         <AppText variant="subtitle" style={styles.grow}>{dia}</AppText>
-        {indice === 0 && <Pressable accessibilityRole="button" accessibilityState={{ disabled: naoLidas.length === 0 }} disabled={naoLidas.length === 0} onPress={marcarComoLidas} style={styles.marcar}>
+        {indice === 0 && <Pressable accessibilityRole="button" accessibilityState={{ disabled: naoLidas.length === 0 }} disabled={naoLidas.length === 0} onPress={marcarLidas} style={styles.marcar}>
           <AppText variant="caption" color={naoLidas.length ? colors.primaryMain : colors.secondary}>Marcar como lidas</AppText>
         </Pressable>}
       </View>
-      {visiveis.filter(n => n.dia === dia).map(n => <CartaoAlerta key={n.id} alerta={n} />)}
+      {visiveis.filter(n => n.dia === dia).map(n => <CartaoAlerta key={n.id} alerta={n} onPress={() => registar('cartão de alerta', { notificacaoId: n.id, lida: n.lida })} />)}
     </View>)}
     {visiveis.length === 0 && <AppText accessibilityLiveRegion="polite" color={colors.secondary}>Não existem alertas não lidos.</AppText>}
     <Notice tone="info" textVariant="caption" icon={<Icon name="bell" size={18} color={colors.infoText} />}>Recebe uma notificação push sempre que o agricultor lhe atribui ou altera uma tarefa.</Notice>

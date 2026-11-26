@@ -6,9 +6,11 @@ import { colors, space } from '../../theme';
 import { Icon } from './Icon';
 import { NavegacaoInferior, type AbaAgricultor } from './NavegacaoInferior';
 
-export function AgricultorScreen({ title, subtitle, modal = false, back = false, aba, navegacao, acaoCabecalho, children }: {
+export function AgricultorScreen({ title, subtitle, modal = false, back = false, aba, navegacao, acaoCabecalho, onFecharOuVoltar, children }: {
   title?: string; subtitle?: string; modal?: boolean; back?: boolean;
-  aba?: AbaAgricultor; navegacao?: ReactNode; acaoCabecalho?: ReactNode; children: ReactNode;
+  aba?: AbaAgricultor; navegacao?: ReactNode; acaoCabecalho?: ReactNode;
+  // Opcional: sem navegação, o Agricultor não o usa; Operador e Administrador registam o toque.
+  onFecharOuVoltar?: () => void; children: ReactNode;
 }) {
   return <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.safe}>
     <StatusBar barStyle={title ? 'light-content' : 'dark-content'} backgroundColor={title ? colors.primaryDark : colors.background} />
@@ -16,7 +18,7 @@ export function AgricultorScreen({ title, subtitle, modal = false, back = false,
       <ScrollView style={styles.flex} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {title ? <SafeAreaView edges={['top']} style={styles.header}>
           {(modal || back) && <View style={styles.headerControls}>
-            <Pressable accessibilityRole="button" accessibilityLabel={modal ? 'Fechar' : 'Voltar'} style={styles.iconButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel={modal ? 'Fechar' : 'Voltar'} onPress={onFecharOuVoltar} style={styles.iconButton}>
               <Icon name={modal ? 'close' : 'back'} color={colors.surface} />
             </Pressable>
             {modal && <View style={styles.handle} />}

@@ -8,9 +8,21 @@ import { Dado } from '../../agricultor/components/Dado';
 import { Icon } from '../../agricultor/components/Icon';
 import { IconeDestaque } from '../components/IconeDestaque';
 import { OperadorScreen } from '../components/OperadorScreen';
+import { resultadoConclusao, resultadoOffline } from '../constants/demonstracao';
+import { ecrasOperador } from '../constants/ecras';
+import { rotasOperador } from '../constants/rotas';
+import { useRegistoEcra } from '../hooks/useRegistoEcra';
 
-// Confirmação final da conclusão (Figma 24d) e variante sem ligação (24e). Sem navegação: os botões não têm ação.
+// Confirmação final da conclusão (Figma 24d) e variante sem ligação (24e). Sem navegação: os botões só registam o toque.
 export function ResultadoTarefaScreen({ offline = false }: { offline?: boolean }) {
+  const { registar, pedido } = useRegistoEcra(offline ? ecrasOperador.resultadoOffline : ecrasOperador.resultado);
+
+  function sincronizar() {
+    registar('Tentar sincronizar agora', { pendentes: resultadoOffline.pendentes.length });
+    // Um só pedido com todos os registos pendentes, em vez de um pedido por registo.
+    pedido({ metodo: 'POST', rota: rotasOperador.sincronizar, corpo: 'conclusaoTarefa + observacaoTarefa' });
+  }
+
   return <OperadorScreen>
     {offline && <View style={styles.faixa} accessibilityRole="alert">
       <Icon name="cloudOff" size={18} color={laranjaTexto} /><AppText variant="action" color={laranjaTexto}>Sem ligação à internet · Modo offline</AppText>
@@ -18,31 +30,25 @@ export function ResultadoTarefaScreen({ offline = false }: { offline?: boolean }
     <View style={styles.centro}>
       <IconeDestaque icon={offline ? 'cloudOff' : 'circleCheck'} tom={offline ? 'laranja' : 'verde'} />
       <AppText variant="title" style={styles.texto}>{offline ? 'Guardado no telemóvel' : 'Tarefa concluída'}</AppText>
-      <AppText color={colors.secondary} style={styles.texto}>{offline
-        ? 'A conclusão e a observação de P01 ficaram guardadas. Vão ser enviadas automaticamente quando houver rede.'
-        : 'Ana Rodrigues foi notificada e a observação ficou no histórico de P01 · Batatas.'}</AppText>
+      <AppText color={colors.secondary} style={styles.texto}>{offline ? resultadoOffline.descricao : resultadoConclusao.notificacao}</AppText>
     </View>
     {offline
       ? <Card style={styles.resumo}>
-        <AppText variant="action">A aguardar envio (2)</AppText>
-        <Dado inline label="Regar · P01 concluída" valor="16:05" />
-        <Dado inline label="Observação + 1 fotografia" valor="16:05" />
+        <AppText variant="action">A aguardar envio ({resultadoOffline.pendentes.length})</AppText>
+        {resultadoOffline.pendentes.map(d => <Dado key={d.label} inline label={d.label} valor={d.valor} />)}
       </Card>
       : <Card style={styles.resumo}>
-        <AppText variant="action">Regar · P01 · Batatas</AppText>
-        <Dado inline label="Concluída" valor="Hoje, 16:05" />
-        <Dado inline label="Estado do crescimento" valor="Vegetativo · 65%" />
-        <Dado inline label="Condição do solo" valor="Húmido" />
-        <Dado inline label="Fotografias" valor="1 anexada" />
+        <AppText variant="action">{resultadoConclusao.titulo}</AppText>
+        {resultadoConclusao.dados.map(d => <Dado key={d.label} inline label={d.label} valor={d.valor} />)}
       </Card>}
     {offline
-      ? <Notice tone="warning" textVariant="caption" icon={<Icon name="bell" size={18} color={laranjaTexto} />}>Ana Rodrigues só será notificada depois da sincronização.</Notice>
-      : <Notice tone="success" textVariant="caption" icon={<Icon name="clipboardList" size={18} />}>Tem mais 2 tarefas pendentes hoje. A próxima é Verificar solo em P03.</Notice>}
+      ? <Notice tone="warning" textVariant="caption" icon={<Icon name="bell" size={18} color={laranjaTexto} />}>{resultadoOffline.aviso}</Notice>
+      : <Notice tone="success" textVariant="caption" icon={<Icon name="clipboardList" size={18} />}>{resultadoConclusao.proxima}</Notice>}
     <View style={styles.acoes}>
-      <Button label="Voltar às minhas tarefas" icon={<Icon name="clipboardList" color={colors.surface} />} onPress={() => {}} />
+      <Button label="Voltar às minhas tarefas" icon={<Icon name="clipboardList" color={colors.surface} />} onPress={() => registar('Voltar às minhas tarefas')} />
       {offline
-        ? <Button label="Tentar sincronizar agora" variant="outline" icon={<Icon name="refresh" />} onPress={() => {}} />
-        : <Button label="Ler próximo código QR" variant="outline" icon={<Icon name="scan" />} onPress={() => {}} />}
+        ? <Button label="Tentar sincronizar agora" variant="outline" icon={<Icon name="refresh" />} onPress={sincronizar} />
+        : <Button label="Ler próximo código QR" variant="outline" icon={<Icon name="scan" />} onPress={() => registar('Ler próximo código QR')} />}
     </View>
   </OperadorScreen>;
 }

@@ -6,9 +6,11 @@ import { Button } from '../../components/Button';
 import { colors, space } from '../../theme';
 import { Icon } from './Icon';
 
-export function SeletorModal({ title, subtitle, opcoes, valor, onConfirm, onClose }: {
+export function SeletorModal({ title, subtitle, opcoes, valor, onConfirm, onClose, onSelecionarOpcao }: {
   title: string; subtitle?: string; opcoes: readonly { value: string; label: string; descricao?: string }[];
   valor: string; onConfirm: (valor: string) => void; onClose: () => void;
+  // Opcional: o Operador e o Administrador registam a opção tocada antes da confirmação.
+  onSelecionarOpcao?: (valor: string) => void;
 }) {
   const [selecionado, setSelecionado] = useState(valor);
   const insets = useSafeAreaInsets();
@@ -20,7 +22,7 @@ export function SeletorModal({ title, subtitle, opcoes, valor, onConfirm, onClos
         {!!subtitle && <AppText variant="caption" color={colors.secondary}>{subtitle}</AppText>}
         <ScrollView keyboardShouldPersistTaps="handled" style={styles.options}>
           {opcoes.length === 0 && <AppText color={colors.secondary}>Não existem opções disponíveis.</AppText>}
-          {opcoes.map(opcao => <Pressable accessibilityRole="radio" accessibilityState={{ checked: selecionado === opcao.value }} onPress={() => setSelecionado(opcao.value)} key={opcao.value} style={styles.option}>
+          {opcoes.map(opcao => <Pressable accessibilityRole="radio" accessibilityState={{ checked: selecionado === opcao.value }} onPress={() => { onSelecionarOpcao?.(opcao.value); setSelecionado(opcao.value); }} key={opcao.value} style={styles.option}>
             <View style={styles.title}><AppText variant="action">{opcao.label}</AppText>{opcao.descricao && <AppText variant="caption" color={colors.secondary}>{opcao.descricao}</AppText>}</View>
             <View style={[styles.radio, selecionado === opcao.value && styles.selected]}>{selecionado === opcao.value && <Icon name="check" size={16} />}</View>
           </Pressable>)}

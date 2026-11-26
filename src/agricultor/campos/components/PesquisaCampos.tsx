@@ -4,18 +4,19 @@ import { colors, control, radius, space, typography } from '../../../theme';
 import { camposDemonstracao, type FiltroCampo } from '../constants/demonstracao';
 import { CampoIcon } from './CampoIcon';
 
-export function PesquisaCampos({ valor, onChange, placeholder, filtrosVisiveis, alternarFiltros }: {
+export function PesquisaCampos({ valor, onChange, placeholder, filtrosVisiveis, alternarFiltros, rotuloFiltros = 'Filtros de campos' }: {
   valor: string;
   onChange: (valor: string) => void;
   placeholder: string;
   filtrosVisiveis: boolean;
   alternarFiltros: () => void;
+  rotuloFiltros?: string;
 }) {
   return (
     <View style={styles.search}>
       <CampoIcon name="pesquisar" />
       <TextInput accessibilityLabel={placeholder} placeholder={placeholder} placeholderTextColor={colors.secondary} value={valor} onChangeText={onChange} style={styles.input} />
-      <Pressable accessibilityRole="button" accessibilityLabel="Filtros de campos" accessibilityState={{ expanded: filtrosVisiveis }} onPress={alternarFiltros} style={styles.touch}>
+      <Pressable accessibilityRole="button" accessibilityLabel={rotuloFiltros} accessibilityState={{ expanded: filtrosVisiveis }} onPress={alternarFiltros} style={styles.touch}>
         <CampoIcon name="filtros" />
       </Pressable>
     </View>
