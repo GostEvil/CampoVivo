@@ -245,6 +245,30 @@ assert.equal(JSON.stringify(nodes(renderOp(qrLido), n => n.type?.name === 'Carta
 acao(() => find(renderOp(qrLido), 'Button', 'label', 'Ler outro código').onPress(), '[Operador][22 · Ler QR] Ação "Ler outro código"');
 assert.equal(count(renderOp(qrLido), 'FolhaInferior'), 0);
 
+// Código manual: abre preenchido com P01, valida e abre a parcela como uma leitura.
+const campo = tree => find(tree, 'TextField', 'label', 'Código da parcela');
+const manual = component(LerCodigoQrScreen);
+renderOp(manual);
+acao(() => find(renderOp(manual), 'Acao', 'label', 'Código manual').onPress(), '[Operador][22 · Ler QR] Ação "Código manual"');
+assert.equal(campo(renderOp(manual)).value, 'P01');
+assert.equal(find(renderOp(manual), 'CameraView', 'facing', 'back').onBarcodeScanned, undefined);
+acao(() => campo(renderOp(manual)).onChangeText('P09'), '[Operador][22 · Ler QR] Ação "escrever": {"codigo":"P09"}');
+acao(() => find(renderOp(manual), 'Button', 'label', 'Confirmar código').onPress(), '[Operador][22 · Ler QR] Ação "Confirmar código": {"codigo":"P09","errosDeValidacao"');
+assert.ok(campo(renderOp(manual)).error);
+campo(renderOp(manual)).onChangeText(' p02 ');
+assert.equal(campo(renderOp(manual)).error, undefined);
+novas = acao(() => find(renderOp(manual), 'Button', 'label', 'Confirmar código').onPress(), '[Operador][22 · Ler QR] Ação "Confirmar código": {"codigo":" p02 ","valido":true,"parcelaId":"P02"}');
+assert.ok(novas.includes('[Operador][22 · Ler QR] Pedido simulado GET /parcelas/P02?operadorId=joao'));
+assert.equal(ctxOp().ultimosDTOs.leituraQr.parcelaId, 'P02');
+assert.equal(find(renderOp(manual), 'FolhaInferior', 'titulo', 'Parcela detetada').titulo, 'Parcela detetada');
+// A partir do 22c, com o código de teste por omissão e sem precisar da câmara.
+const manualInvalido = component(LerCodigoQrScreen, { estado: 'naoReconhecido' });
+renderOp(manualInvalido);
+acao(() => find(renderOp(manualInvalido), 'Button', 'label', 'Introduzir código manualmente').onPress(), '[Operador][22 · Ler QR] Ação "Introduzir código manualmente"');
+find(renderOp(manualInvalido), 'Button', 'label', 'Confirmar código').onPress();
+assert.equal(ctxOp().ultimosDTOs.leituraQr.parcelaId, 'P01');
+assert.equal(find(renderOp(manualInvalido), 'FolhaInferior', 'titulo', 'Parcela detetada').titulo, 'Parcela detetada');
+
 // Permissão por pedir, recusada e recusada de forma definitiva.
 camara.permissao = { granted: false, canAskAgain: true, status: 'undetermined' };
 camara.resposta = { granted: false, canAskAgain: false, status: 'denied' };

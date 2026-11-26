@@ -226,6 +226,7 @@ As rotas estão em `constants/rotas.ts`. O backend, quando existir, volta a vali
 - `CameraView` com `barcodeScannerSettings={{ barcodeTypes: ['qr'] }}` e `onBarcodeScanned` só no estado "procurar" (`undefined` nos restantes).
 - Permissão com `useCameraPermissions`. O estado da permissão é derivado por `acessoCamera` (`validators/lerCodigoParcela.ts`): por pedir, concedida, recusada (pode pedir de novo) ou definitiva (só pelas definições do sistema, com `Linking.openSettings`).
 - O conteúdo é interpretado por `lerCodigoParcela` (`campovivo:parcela:P01` a `P04`). Válido: estado "lido", DTO `leituraQr` e `GET /parcelas/:id?operadorId=`. Inválido: estado "naoReconhecido", sem DTO.
+- Introdução manual (estado "manual"): "Código manual" e "Introduzir código manualmente" abrem uma folha preenchida com `codigoManualDemonstracao` (`P01`). `lerCodigoManual` aceita `P01` a `P04` ou o conteúdo completo do QR; um código válido segue o mesmo percurso de uma leitura (DTO `leituraQr`, GET e estado "lido") e não precisa da câmara.
 - Uma `useRef` bloqueia leituras repetidas até "Ler outro código" ou "Tentar novamente": o leitor dispara várias vezes antes de a nova renderização retirar o handler.
 - Dois `useEffect` com efeitos reais: registar cada mudança da permissão do sistema e o ciclo de vida da câmara ("câmara ligada" / "câmara desligada" na limpeza).
 - As mudanças de estado são locais ao ecrã; a prop `estado` do `App.tsx` só define o estado inicial. O ecrã 24c (anexar fotografia) continua simulado.

@@ -9,6 +9,12 @@ export function lerCodigoParcela(conteudo: string, parcelasConhecidas: readonly 
   return parcelasConhecidas.find(id => id === correspondencia[1]);
 }
 
+// Introdução manual: aceita o código impresso (P01, sem distinguir maiúsculas) ou o conteúdo completo do QR.
+export function lerCodigoManual(texto: string, parcelasConhecidas: readonly ParcelaId[]): ParcelaId | undefined {
+  const codigo = texto.trim().toUpperCase();
+  return parcelasConhecidas.find(id => id === codigo) ?? lerCodigoParcela(texto, parcelasConhecidas);
+}
+
 export type PermissaoCamera = { granted: boolean; canAskAgain: boolean; status: string };
 export type AcessoCamera = 'aCarregar' | 'porPedir' | 'concedida' | 'recusada' | 'definitiva';
 

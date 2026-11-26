@@ -47,4 +47,9 @@ assert.equal(acessoCamera({ granted: false, canAskAgain: true, status: 'undeterm
 assert.equal(acessoCamera({ granted: false, canAskAgain: true, status: 'denied' }, false), 'recusada');
 assert.equal(acessoCamera({ granted: false, canAskAgain: false, status: 'denied' }, false), 'definitiva');
 
+// Código manual: o código impresso (P01) ou o conteúdo completo do QR.
+const { lerCodigoManual } = loadValidator(path.join(root, 'lerCodigoParcela.ts'));
+for (const texto of ['P03', ' p03 ', 'campovivo:parcela:P03']) assert.equal(lerCodigoManual(texto, parcelas), 'P03', `Código manual rejeitado: ${texto}`);
+for (const texto of ['', '   ', 'P05', 'P3', '03', 'P03 extra']) assert.equal(lerCodigoManual(texto, parcelas), undefined, `Código manual aceite: ${texto}`);
+
 console.log('Operador: validações de observação, conclusão, datas reais, anos bissextos e leitor QR passaram.');

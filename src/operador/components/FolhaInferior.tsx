@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { colors } from '../../theme';
 import { Icon } from '../../agricultor/components/Icon';
 
 // Folha apresentada de baixo para cima sobre um fundo escurecido (variante modal do Figma).
 export function FolhaInferior({ titulo, children, escurecer = 0.5, onFechar }: { titulo: string; children: ReactNode; escurecer?: number; onFechar?: () => void }) {
-  return <View style={[styles.overlay, { backgroundColor: `rgba(0, 0, 0, ${escurecer})` }]}>
+  // behavior="padding" faz a folha subir quando o teclado abre.
+  return <KeyboardAvoidingView behavior="padding" style={[styles.overlay, { backgroundColor: `rgba(0, 0, 0, ${escurecer})` }]}>
     <View style={styles.folha}>
       <View style={styles.puxador} />
       <View style={styles.cabecalho}>
@@ -15,7 +16,7 @@ export function FolhaInferior({ titulo, children, escurecer = 0.5, onFechar }: {
       </View>
       {children}
     </View>
-  </View>;
+  </KeyboardAvoidingView>;
 }
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, justifyContent: 'flex-end' },

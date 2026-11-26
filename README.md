@@ -89,6 +89,8 @@ Não há `fetch` nem backend: os pedidos só descrevem o que seria enviado. Segu
 
 **Câmara (ecrã 22).** `LerCodigoQrScreen` usa `CameraView` do `expo-camera` só para códigos QR, com `useCameraPermissions`. O estado 22a pede a permissão real; a recusa mostra "Permitir acesso à câmara" e a recusa definitiva mostra "Abrir definições". Um código `campovivo:parcela:P01` (P01 a P04) abre o estado 22b com os dados da parcela lida; qualquer outro conteúdo abre o 22c. As leituras ficam bloqueadas até "Ler outro código" ou "Tentar novamente", e a lanterna usa `enableTorch`. As props `estado` do `App.tsx` continuam a definir o estado inicial das pré-visualizações. Para testar no telemóvel, gere um QR com o texto `campovivo:parcela:P03` (por exemplo, num gerador de QR offline) e aponte a câmara com o Expo Go. O texto de permissão está configurado no plugin `expo-camera` do `app.json`; o Expo Go usa o seu próprio texto, e o do `app.json` só se aplica a builds próprias.
 
+**Código manual (ecrã 22).** Sem câmara, toque em "Código manual": o campo vem preenchido com `P01` para testes (aceita `P01` a `P04`). "Confirmar código" mostra a parcela como numa leitura.
+
 **Filtros do Administrador.** O botão de filtros da pesquisa abre filtros reais: localidade com "Aplicar filtros" (26), âmbito por empresa (28) e empresa e tipo (27).
 
 ## Executar

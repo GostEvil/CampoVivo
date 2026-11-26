@@ -52,6 +52,9 @@ export const observacaoDemonstracao: ObservacaoFormulario = {
 export const conclusaoDemonstracao = { confirmou: true, observacao: 'Solo húmido, gotejamento a funcionar.' };
 export const resumoTarefaObservacao = 'Rega de 30 minutos e gotejamento verificado.';
 
+// Ecrã 22: código preenchido por omissão na introdução manual, para testes sem câmara.
+export const codigoManualDemonstracao = 'P01';
+
 // Ecrãs 24d e 24e: resumo ilustrativo da conclusão.
 export const resultadoConclusao = {
   titulo: 'Regar · P01 · Batatas',
