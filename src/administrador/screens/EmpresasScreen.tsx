@@ -16,7 +16,7 @@ import { empresasAdmin, localidadesAdmin, totaisAdmin } from '../constants/demon
 import { ecrasAdministrador } from '../constants/ecras';
 import { rotasAdministrador } from '../constants/rotas';
 import { useAdministrador } from '../hooks/useAdministrador';
-import { useRegistoEcra } from '../hooks/useRegistoEcra';
+import { usePedidos } from '../hooks/usePedidos';
 import type { FiltrosEmpresas } from '../types/DadosAdministrador';
 import { filtrarEmpresas } from '../validators/filtrarConsulta';
 
@@ -28,7 +28,7 @@ function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
 }
 
 export function EmpresasScreen() {
-  const { registar, pedido } = useRegistoEcra(ecrasAdministrador.empresas, rotasAdministrador.empresas);
+  const pedido = usePedidos(ecrasAdministrador.empresas, rotasAdministrador.empresas);
   const { empresaSelecionadaId, selecionarEmpresa, registrarDTO } = useAdministrador();
   const [busca, setBusca] = useState('');
   const [filtrosVisiveis, setFiltrosVisiveis] = useState(false);
@@ -37,40 +37,20 @@ export function EmpresasScreen() {
   const visiveis = filtrarEmpresas(empresasAdmin, busca, filtros);
   const empresa = empresasAdmin.find(e => e.id === empresaSelecionadaId) ?? empresasAdmin[0];
 
-  // Os dados já estão carregados: a pesquisa filtra no cliente, sem pedido.
-  function pesquisar(texto: string) {
-    registar('escrever pesquisa', { termo: texto });
-    registrarDTO('pesquisa', { recurso: 'empresas', termo: texto.trim() });
-    setBusca(texto);
-  }
-  function alternarFiltros() {
-    registar('botão de filtros', { visiveis: !filtrosVisiveis });
-    setFiltrosVisiveis(atual => !atual);
-  }
-  function escolherLocalidade(valor: string) {
-    registar('opção de filtro', { localidade: valor });
-    setLocalidade(valor);
-  }
   // Filtros com botão "Aplicar": um pedido no clique, com os filtros como query params.
   function aplicarFiltros() {
     const novos: FiltrosEmpresas = localidade === todas ? {} : { localidade };
-    registar('Aplicar filtros', novos);
     registrarDTO('filtro', { recurso: 'empresas', filtros: novos });
     pedido({ metodo: 'GET', rota: rotasAdministrador.empresas, query: novos });
     setFiltros(novos);
     setFiltrosVisiveis(false);
   }
-  function escolherEmpresa(empresaId: string) {
-    registar('cartão de empresa', { empresaId });
-    selecionarEmpresa(empresaId);
-  }
-
-  return <AdministradorScreen title="Empresas" subtitle="Administrador · Todas as empresas" aba="Empresas" onSelecionarAba={aba => registar('barra de navegação', { aba })}>
+  return <AdministradorScreen title="Empresas" subtitle="Administrador · Todas as empresas" aba="Empresas">
     <Notice tone="info" textVariant="caption" icon={<Icon name="info" size={18} color={colors.infoText} />}>Consulta global · Acesso apenas de leitura</Notice>
-    <PesquisaCampos valor={busca} onChange={pesquisar} placeholder="Pesquisar empresa ou NIF" filtrosVisiveis={filtrosVisiveis} alternarFiltros={alternarFiltros} rotuloFiltros="Filtros de empresas" />
+    <PesquisaCampos valor={busca} onChange={setBusca} placeholder="Pesquisar empresa ou NIF" filtrosVisiveis={filtrosVisiveis} alternarFiltros={() => setFiltrosVisiveis(atual => !atual)} rotuloFiltros="Filtros de empresas" />
     {filtrosVisiveis && <Card style={styles.filtros}>
       <AppText variant="action">Localidade</AppText>
-      <Filtros label="Filtrar por localidade" opcoes={opcoesLocalidade} valor={localidade} onChange={escolherLocalidade} />
+      <Filtros label="Filtrar por localidade" opcoes={opcoesLocalidade} valor={localidade} onChange={setLocalidade} />
       <Button label="Aplicar filtros" onPress={aplicarFiltros} />
     </Card>}
     <View style={styles.metricas}>
@@ -80,7 +60,7 @@ export function EmpresasScreen() {
     </View>
     {visiveis.map(e => {
       const ativa = e.id === empresa.id;
-      return <Pressable key={e.id} accessibilityRole="button" accessibilityState={{ selected: ativa }} onPress={() => escolherEmpresa(e.id)}>
+      return <Pressable key={e.id} accessibilityRole="button" accessibilityState={{ selected: ativa }} onPress={() => selecionarEmpresa(e.id)}>
         <Card style={[styles.empresa, ativa && styles.ativa]}>
           <View style={styles.linha}><AppText variant="action" style={styles.grow}>{e.nome}</AppText>{ativa && <StatusBadge label="Selecionada" tone="success" />}</View>
           <AppText variant="caption" color={colors.secondary}>{e.localidade} · {e.utilizadores} utilizadores · {e.campos} campos</AppText>
@@ -94,8 +74,7 @@ export function EmpresasScreen() {
       <Linha rotulo="Morada" valor={empresa.morada} />
       <Linha rotulo="Agricultor responsável" valor={`${empresa.responsavel} · ${empresa.emailResponsavel}`} />
       <AppText variant="caption" color={colors.secondary}>{empresa.utilizadores} utilizadores: 1 agricultor e {empresa.operadores} operadores</AppText>
-      <View style={styles.separador}><OpcaoConta title="Ver campos desta empresa" subtitle={`${empresa.campos} campos · ${empresa.parcelas} parcelas · ${empresa.area}`} icon="chevron"
-        onPress={() => registar('Ver campos desta empresa', { empresaId: empresa.id })} /></View>
+      <View style={styles.separador}><OpcaoConta title="Ver campos desta empresa" subtitle={`${empresa.campos} campos · ${empresa.parcelas} parcelas · ${empresa.area}`} icon="chevron" /></View>
     </Card>
   </AdministradorScreen>;
 }

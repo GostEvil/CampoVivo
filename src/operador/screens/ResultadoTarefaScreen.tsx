@@ -11,14 +11,13 @@ import { OperadorScreen } from '../components/OperadorScreen';
 import { resultadoConclusao, resultadoOffline } from '../constants/demonstracao';
 import { ecrasOperador } from '../constants/ecras';
 import { rotasOperador } from '../constants/rotas';
-import { useRegistoEcra } from '../hooks/useRegistoEcra';
+import { usePedidos } from '../hooks/usePedidos';
 
-// Confirmação final da conclusão (Figma 24d) e variante sem ligação (24e). Sem navegação: os botões só registam o toque.
+// Confirmação final da conclusão (Figma 24d) e variante sem ligação (24e). Sem navegação: só a sincronização faz um pedido.
 export function ResultadoTarefaScreen({ offline = false }: { offline?: boolean }) {
-  const { registar, pedido } = useRegistoEcra(offline ? ecrasOperador.resultadoOffline : ecrasOperador.resultado);
+  const pedido = usePedidos(offline ? ecrasOperador.resultadoOffline : ecrasOperador.resultado);
 
   function sincronizar() {
-    registar('Tentar sincronizar agora', { pendentes: resultadoOffline.pendentes.length });
     // Um só pedido com todos os registos pendentes, em vez de um pedido por registo.
     pedido({ metodo: 'POST', rota: rotasOperador.sincronizar, corpo: 'conclusaoTarefa + observacaoTarefa' });
   }
@@ -45,10 +44,10 @@ export function ResultadoTarefaScreen({ offline = false }: { offline?: boolean }
       ? <Notice tone="warning" textVariant="caption" icon={<Icon name="bell" size={18} color={laranjaTexto} />}>{resultadoOffline.aviso}</Notice>
       : <Notice tone="success" textVariant="caption" icon={<Icon name="clipboardList" size={18} />}>{resultadoConclusao.proxima}</Notice>}
     <View style={styles.acoes}>
-      <Button label="Voltar às minhas tarefas" icon={<Icon name="clipboardList" color={colors.surface} />} onPress={() => registar('Voltar às minhas tarefas')} />
+      <Button label="Voltar às minhas tarefas" icon={<Icon name="clipboardList" color={colors.surface} />} onPress={() => {}} />
       {offline
         ? <Button label="Tentar sincronizar agora" variant="outline" icon={<Icon name="refresh" />} onPress={sincronizar} />
-        : <Button label="Ler próximo código QR" variant="outline" icon={<Icon name="scan" />} onPress={() => registar('Ler próximo código QR')} />}
+        : <Button label="Ler próximo código QR" variant="outline" icon={<Icon name="scan" />} onPress={() => {}} />}
     </View>
   </OperadorScreen>;
 }

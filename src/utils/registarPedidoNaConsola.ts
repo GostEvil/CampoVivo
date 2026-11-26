@@ -1,6 +1,3 @@
-import { mascarar } from './registarDTONaConsola';
-
-export type DadosAcao = Readonly<Record<string, unknown>>;
 export type MetodoPedido = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
 // Pedido que seria feito ao backend. Sem backend nesta Sprint, só é descrito na consola.
@@ -12,13 +9,6 @@ export type PedidoSimulado = {
   // Nome do DTO enviado no corpo; o próprio DTO é impresso por registarDTONaConsola.
   corpo?: string;
 };
-
-// Formato: [Operador][22 · Ler QR] Ação "lanterna": { ligada: true }
-export function registarAcaoNaConsola(modulo: string, ecra: string, acao: string, dados?: DadosAcao) {
-  const prefixo = `[${modulo}][${ecra}] Ação "${acao}"`;
-  if (dados === undefined) console.log(prefixo);
-  else console.log(`${prefixo}:`, mascarar(dados));
-}
 
 export function rotaComQuery({ rota, query }: Pick<PedidoSimulado, 'rota' | 'query'>) {
   const parametros = Object.entries(query ?? {})

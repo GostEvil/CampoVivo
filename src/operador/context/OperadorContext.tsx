@@ -4,22 +4,18 @@ import type { NotificacaoOperador } from '../types/DadosOperador';
 import type { EcraOperador } from '../constants/ecras';
 import { notificacoesOperador, operador } from '../constants/demonstracao';
 import { registarDTONaConsola } from '../../utils/registarDTONaConsola';
-import { registarAcaoNaConsola, registarPedidoNaConsola, type DadosAcao, type PedidoSimulado } from '../../utils/registarAcaoNaConsola';
+import { registarPedidoNaConsola, type PedidoSimulado } from '../../utils/registarPedidoNaConsola';
 
 type OperadorContextValue = {
   ultimosDTOs: Partial<OperadorDTOs>;
   notificacoes: readonly NotificacaoOperador[];
   registrarDTO: <K extends 'conclusaoTarefa' | 'observacaoTarefa' | 'leituraQr'>(tipo: K, dto: OperadorDTOs[K]) => void;
   marcarComoLidas: () => void;
-  registarAcao: (ecra: EcraOperador, acao: string, dados?: DadosAcao) => void;
   registarPedido: (ecra: EcraOperador, pedido: PedidoSimulado) => void;
 };
 export const OperadorContext = createContext<OperadorContextValue | undefined>(undefined);
 
-// Funções sem estado: a referência é estável e pode ser usada em dependências de efeitos.
-function registarAcao(ecra: EcraOperador, acao: string, dados?: DadosAcao) {
-  registarAcaoNaConsola('Operador', ecra, acao, dados);
-}
+// Função sem estado: a referência é estável e pode ser usada em dependências de efeitos.
 function registarPedido(ecra: EcraOperador, pedido: PedidoSimulado) {
   registarPedidoNaConsola('Operador', ecra, pedido);
 }
@@ -47,5 +43,5 @@ export function OperadorProvider({ children }: { children: ReactNode }) {
       };
     });
   }
-  return <OperadorContext.Provider value={{ ...estado, registrarDTO, marcarComoLidas, registarAcao, registarPedido }}>{children}</OperadorContext.Provider>;
+  return <OperadorContext.Provider value={{ ...estado, registrarDTO, marcarComoLidas, registarPedido }}>{children}</OperadorContext.Provider>;
 }

@@ -9,9 +9,8 @@ const abas: readonly { label: AbaAgricultor; icon: IconName }[] = [
   { label: 'Campos', icon: 'sprout' }, { label: 'Mapa', icon: 'map' },
   { label: 'Tarefas', icon: 'tasks' }, { label: 'Alertas', icon: 'bell' }, { label: 'Perfil', icon: 'person' },
 ];
-// onSelecionar é opcional: sem navegação nesta Sprint, só o Operador e o Administrador registam o toque.
-export function BarraNavegacao<T extends string>({ abas, ativa, onSelecionar }: { abas: readonly { label: T; icon: IconName }[]; ativa: T; onSelecionar?: (aba: T) => void }) {
-  return <View style={styles.bar}>{abas.map(aba => <Pressable key={aba.label} accessibilityRole="tab" accessibilityState={{ selected: ativa === aba.label }} onPress={onSelecionar && (() => onSelecionar(aba.label))} style={styles.tab}>
+export function BarraNavegacao<T extends string>({ abas, ativa }: { abas: readonly { label: T; icon: IconName }[]; ativa: T }) {
+  return <View style={styles.bar}>{abas.map(aba => <Pressable key={aba.label} accessibilityRole="tab" accessibilityState={{ selected: ativa === aba.label }} style={styles.tab}>
     <View style={[styles.icon, ativa === aba.label && styles.active]}><Icon name={aba.icon} color={ativa === aba.label ? colors.primaryDark : colors.secondary} /></View>
     <AppText variant="caption" color={ativa === aba.label ? colors.primaryDark : colors.secondary}>{aba.label}</AppText>
   </Pressable>)}</View>;

@@ -11,32 +11,27 @@ import { subtituloOperador } from '../constants/demonstracao';
 import { ecrasOperador } from '../constants/ecras';
 import { rotasOperador } from '../constants/rotas';
 import { useOperador } from '../hooks/useOperador';
-import { useRegistoEcra } from '../hooks/useRegistoEcra';
+import { usePedidos } from '../hooks/usePedidos';
 
 type FiltroAlertas = 'todas' | 'naoLidas';
 
 export function AlertasOperadorScreen() {
-  const { registar, pedido } = useRegistoEcra(ecrasOperador.alertas, rotasOperador.notificacoes);
+  const pedido = usePedidos(ecrasOperador.alertas, rotasOperador.notificacoes);
   const { notificacoes, marcarComoLidas } = useOperador();
   const [filtro, setFiltro] = useState<FiltroAlertas>('todas');
   const naoLidas = notificacoes.filter(n => !n.lida);
   const visiveis = notificacoes.filter(n => filtro === 'todas' || !n.lida);
   const dias = (['Hoje', 'Ontem'] as const).filter(dia => visiveis.some(n => n.dia === dia));
 
-  function mudarFiltro(novo: FiltroAlertas) {
-    registar('separador de alertas', { filtro: novo, filtradoNoCliente: true });
-    setFiltro(novo);
-  }
   function marcarLidas() {
-    registar('marcar como lidas', { notificacaoIds: naoLidas.map(n => n.id) });
     if (naoLidas.length === 0) return;
     // Ação rápida: PATCH imediato com atualização otimista do estado no Context.
     pedido({ metodo: 'PATCH', rota: rotasOperador.marcarLidas, corpo: 'leituraAlertas' });
     marcarComoLidas();
   }
 
-  return <OperadorScreen title="Alertas" subtitle={subtituloOperador} aba="Alertas" onSelecionarAba={aba => registar('barra de navegação', { aba })}>
-    <Filtros label="Filtrar alertas" valor={filtro} onChange={mudarFiltro} opcoes={[{ value: 'todas', label: 'Todas' }, { value: 'naoLidas', label: `Não lidas (${naoLidas.length})` }]} />
+  return <OperadorScreen title="Alertas" subtitle={subtituloOperador} aba="Alertas">
+    <Filtros label="Filtrar alertas" valor={filtro} onChange={setFiltro} opcoes={[{ value: 'todas', label: 'Todas' }, { value: 'naoLidas', label: `Não lidas (${naoLidas.length})` }]} />
     {dias.map((dia, indice) => <View key={dia} style={styles.grupo}>
       <View style={styles.linha}>
         <AppText variant="subtitle" style={styles.grow}>{dia}</AppText>
@@ -44,7 +39,7 @@ export function AlertasOperadorScreen() {
           <AppText variant="caption" color={naoLidas.length ? colors.primaryMain : colors.secondary}>Marcar como lidas</AppText>
         </Pressable>}
       </View>
-      {visiveis.filter(n => n.dia === dia).map(n => <CartaoAlerta key={n.id} alerta={n} onPress={() => registar('cartão de alerta', { notificacaoId: n.id, lida: n.lida })} />)}
+      {visiveis.filter(n => n.dia === dia).map(n => <CartaoAlerta key={n.id} alerta={n} />)}
     </View>)}
     {visiveis.length === 0 && <AppText accessibilityLiveRegion="polite" color={colors.secondary}>Não existem alertas não lidos.</AppText>}
     <Notice tone="info" textVariant="caption" icon={<Icon name="bell" size={18} color={colors.infoText} />}>Recebe uma notificação push sempre que o agricultor lhe atribui ou altera uma tarefa.</Notice>

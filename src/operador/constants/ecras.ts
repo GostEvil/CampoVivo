@@ -1,4 +1,4 @@
-// Nomes dos ecrãs usados nos registos da consola: [Operador][<ecrã>] Ação "...".
+// Nomes dos ecrãs usados nos registos da consola: [Operador][<ecrã>] Pedido simulado ...
 export const ecrasOperador = {
   tarefas: '21 · As minhas tarefas',
   tarefasPush: '21b · Notificação push',

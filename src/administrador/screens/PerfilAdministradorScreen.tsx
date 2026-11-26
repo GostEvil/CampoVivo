@@ -12,14 +12,13 @@ import { AdministradorScreen } from '../components/AdministradorScreen';
 import { administrador, resumoPerfilAdmin } from '../constants/demonstracao';
 import { ecrasAdministrador } from '../constants/ecras';
 import { rotasAdministrador } from '../constants/rotas';
-import { useRegistoEcra } from '../hooks/useRegistoEcra';
+import { usePedidos } from '../hooks/usePedidos';
 
 export function PerfilAdministradorScreen() {
-  const { registar } = useRegistoEcra(ecrasAdministrador.perfil, rotasAdministrador.perfil);
-  const opcao = (titulo: string) => () => registar(`opção ${titulo}`);
+  usePedidos(ecrasAdministrador.perfil, rotasAdministrador.perfil);
 
-  return <AdministradorScreen title="Perfil" subtitle="Administrador do sistema · CampoVivo" aba="Perfil" onSelecionarAba={aba => registar('barra de navegação', { aba })}>
-    <PessoaCard nome={administrador.nome} iniciais={administrador.iniciais} detalhe={`Administradora · ${administrador.email}`} selected onPress={() => registar('cartão do administrador')} />
+  return <AdministradorScreen title="Perfil" subtitle="Administrador do sistema · CampoVivo" aba="Perfil">
+    <PessoaCard nome={administrador.nome} iniciais={administrador.iniciais} detalhe={`Administradora · ${administrador.email}`} selected onPress={() => {}} />
     <Card style={styles.card}>
       <AppText variant="subtitle">Dados da conta</AppText>
       <Dado label="Email" valor={administrador.email} />
@@ -27,13 +26,13 @@ export function PerfilAdministradorScreen() {
       <Dado label="Último acesso" valor={administrador.ultimoAcesso} />
     </Card>
     <Card style={styles.card}>
-      <OpcaoConta title="Empresas registadas" subtitle={resumoPerfilAdmin.empresas} icon="building" onPress={opcao('Empresas registadas')} />
-      <OpcaoConta title="Utilizadores" subtitle={resumoPerfilAdmin.utilizadores} icon="users" onPress={opcao('Utilizadores')} />
-      <OpcaoConta title="Campos de cultivo" subtitle={resumoPerfilAdmin.campos} icon="sprout" onPress={opcao('Campos de cultivo')} />
-      <OpcaoConta title="Alterar palavra-passe" icon="lock" onPress={opcao('Alterar palavra-passe')} />
+      <OpcaoConta title="Empresas registadas" subtitle={resumoPerfilAdmin.empresas} icon="building" />
+      <OpcaoConta title="Utilizadores" subtitle={resumoPerfilAdmin.utilizadores} icon="users" />
+      <OpcaoConta title="Campos de cultivo" subtitle={resumoPerfilAdmin.campos} icon="sprout" />
+      <OpcaoConta title="Alterar palavra-passe" icon="lock" />
     </Card>
     <Notice tone="info" textVariant="caption" icon={<Icon name="info" size={18} color={colors.infoText} />}>O administrador apenas consulta dados. Não cria nem altera campos, parcelas ou tarefas das empresas.</Notice>
-    <Button label="Terminar sessão" variant="outline" icon={<Icon name="logout" />} onPress={() => registar('Terminar sessão')} />
+    <Button label="Terminar sessão" variant="outline" icon={<Icon name="logout" />} onPress={() => {}} />
   </AdministradorScreen>;
 }
 const styles = StyleSheet.create({ card: { padding: 16, gap: 12, borderRadius: 20 } });

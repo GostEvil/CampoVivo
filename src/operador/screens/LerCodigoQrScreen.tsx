@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Linking, Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
@@ -19,13 +19,12 @@ import { codigoManualDemonstracao, empresa, operador, parcelasOperador, tarefasO
 import { ecrasOperador } from '../constants/ecras';
 import { rotasOperador } from '../constants/rotas';
 import { useOperador } from '../hooks/useOperador';
-import { useRegistoEcra } from '../hooks/useRegistoEcra';
+import { usePedidos } from '../hooks/usePedidos';
 import type { ParcelaId } from '../types/DadosOperador';
 import { acessoCamera, lerCodigoManual, lerCodigoParcela } from '../validators/lerCodigoParcela';
 
 export type EstadoLeitorQr = 'procurar' | 'permissao' | 'lido' | 'naoReconhecido' | 'manual';
 
-const ecra = ecrasOperador.lerQr;
 const idsParcelas = parcelasOperador.map(p => p.id);
 
 function Canto({ posicao }: { posicao: 'topoEsquerda' | 'topoDireita' | 'baseEsquerda' | 'baseDireita' }) {
@@ -40,8 +39,8 @@ function Acao({ icon, label, ativa = false, onPress }: { icon: IconName; label: 
 
 // A prop estado só define o estado inicial (pré-visualizações do App.tsx); as mudanças seguintes são locais ao ecrã.
 export function LerCodigoQrScreen({ estado: estadoInicial = 'procurar' }: { estado?: EstadoLeitorQr }) {
-  const { registar, pedido } = useRegistoEcra(ecra);
-  const { registrarDTO, registarAcao } = useOperador();
+  const pedido = usePedidos(ecrasOperador.lerQr);
+  const { registrarDTO } = useOperador();
   const [permissao, pedirPermissao] = useCameraPermissions();
   const [estado, setEstado] = useState<EstadoLeitorQr>(estadoInicial);
   const [recusadaNoDialogo, setRecusadaNoDialogo] = useState(false);
@@ -61,52 +60,27 @@ export function LerCodigoQrScreen({ estado: estadoInicial = 'procurar' }: { esta
   const parcela = parcelasOperador.find(p => p.id === parcelaLidaId) ?? parcelasOperador[0];
   const tarefas = tarefasOperador.filter(t => t.parcelaId === parcela.id && t.estado === 'pendente');
 
-  // Sincroniza com o estado externo da permissão do sistema: regista cada mudança.
-  const estadoPermissao = permissao?.status;
-  const podePedirDeNovo = permissao?.canAskAgain;
-  useEffect(() => {
-    if (!estadoPermissao) return;
-    registarAcao(ecra, 'permissão da câmara', { estado: estadoPermissao, podePedirDeNovo });
-  }, [estadoPermissao, podePedirDeNovo, registarAcao]);
-
-  // Ciclo de vida da câmara: liga com a permissão concedida e desliga ao sair do ecrã ou ao perder o acesso.
-  useEffect(() => {
-    if (!cameraAtiva) return;
-    registarAcao(ecra, 'câmara ligada');
-    return () => registarAcao(ecra, 'câmara desligada');
-  }, [cameraAtiva, registarAcao]);
-
   async function permitir() {
-    registar('Permitir câmara');
     setEstado('procurar');
     try {
       const resposta = await pedirPermissao();
-      registarAcao(ecra, 'resposta da permissão', { estado: resposta.status, concedida: resposta.granted, podePedirDeNovo: resposta.canAskAgain });
       setRecusadaNoDialogo(!resposta.granted);
-    } catch (erro) {
-      registarAcao(ecra, 'erro da permissão', { mensagem: erro instanceof Error ? erro.message : String(erro) });
+    } catch {
       setRecusadaNoDialogo(true);
     }
   }
   function recusar() {
-    registar('Não permitir câmara');
     setRecusadaNoDialogo(true);
     setEstado('procurar');
   }
-  function abrirDefinicoes() {
-    registar('Abrir definições');
-    Linking.openSettings();
-  }
-  function lerCodigo({ data, type }: BarcodeScanningResult) {
+  function lerCodigo({ data }: BarcodeScanningResult) {
     if (leituraBloqueada.current) return;
     leituraBloqueada.current = true;
     const parcelaId = lerCodigoParcela(data, idsParcelas);
     if (!parcelaId) {
-      registar('código lido', { conteudo: data, tipo: type, resultado: 'não reconhecido' });
       setEstado('naoReconhecido');
       return;
     }
-    registar('código lido', { conteudo: data, tipo: type, resultado: 'parcela', parcelaId });
     abrirParcela(parcelaId, data);
   }
   // Comum à leitura da câmara e à introdução manual.
@@ -117,37 +91,27 @@ export function LerCodigoQrScreen({ estado: estadoInicial = 'procurar' }: { esta
     setParcelaLidaId(parcelaId);
     setEstado('lido');
   }
-  function abrirCodigoManual(acao: 'Código manual' | 'Introduzir código manualmente') {
-    registar(acao);
+  function abrirCodigoManual() {
     leituraBloqueada.current = true;
     setCodigo(codigoManualDemonstracao);
     setErroCodigo(undefined);
     setEstado('manual');
   }
   function escreverCodigo(valor: string) {
-    registar('escrever', { codigo: valor });
     setCodigo(valor);
     setErroCodigo(undefined);
   }
   function confirmarCodigo() {
     const parcelaId = lerCodigoManual(codigo, idsParcelas);
     if (!parcelaId) {
-      const erro = `Código desconhecido. Use um de: ${idsParcelas.join(', ')}.`;
-      registar('Confirmar código', { codigo, errosDeValidacao: { codigo: erro } });
-      setErroCodigo(erro);
+      setErroCodigo(`Código desconhecido. Use um de: ${idsParcelas.join(', ')}.`);
       return;
     }
-    registar('Confirmar código', { codigo, valido: true, parcelaId });
     abrirParcela(parcelaId, codigo.trim());
   }
-  function lerNovamente(acao: 'Ler outro código' | 'Tentar novamente' | 'Ler código QR' | 'fechar folha') {
-    registar(acao, { estadoAnterior: estado });
+  function lerNovamente() {
     leituraBloqueada.current = false;
     setEstado('procurar');
-  }
-  function alternarLanterna() {
-    registar('lanterna', { ligada: !lanterna, cameraAtiva });
-    setLanterna(atual => !atual);
   }
 
   return <View style={styles.safe}>
@@ -155,9 +119,7 @@ export function LerCodigoQrScreen({ estado: estadoInicial = 'procurar' }: { esta
     <View style={styles.fundo}>
       {cameraAtiva && <CameraView style={StyleSheet.absoluteFill} facing="back" enableTorch={lanterna}
         barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-        onBarcodeScanned={estado === 'procurar' ? lerCodigo : undefined}
-        onCameraReady={() => registar('câmara pronta')}
-        onMountError={erro => registar('erro da câmara', { mensagem: erro.message })} />}
+        onBarcodeScanned={estado === 'procurar' ? lerCodigo : undefined} />}
       <View style={styles.escurecer} pointerEvents="none" />
       <SafeAreaView edges={['top']} style={styles.flex}>
         <View style={styles.cabecalho}>
@@ -175,38 +137,38 @@ export function LerCodigoQrScreen({ estado: estadoInicial = 'procurar' }: { esta
             ? 'O acesso à câmara foi recusado de forma definitiva. Ative-o nas definições do telemóvel para ler os códigos QR.'
             : 'Sem acesso à câmara. Permita o acesso para ler o código QR da parcela.'}</Notice>
           {acesso === 'definitiva'
-            ? <Button label="Abrir definições" variant="soft" icon={<Icon name="arrowRight" />} onPress={abrirDefinicoes} />
+            ? <Button label="Abrir definições" variant="soft" icon={<Icon name="arrowRight" />} onPress={() => Linking.openSettings()} />
             : <Button label="Permitir acesso à câmara" variant="soft" icon={<Icon name="camera" />} onPress={permitir} />}
         </View>}
         <View style={styles.acoes}>
-          <Acao icon="flashlight" label="Lanterna" ativa={lanterna} onPress={alternarLanterna} />
-          <Acao icon="keyboard" label="Código manual" onPress={() => abrirCodigoManual('Código manual')} />
-          <Acao icon="help" label="Ajuda" onPress={() => registar('Ajuda')} />
+          <Acao icon="flashlight" label="Lanterna" ativa={lanterna} onPress={() => setLanterna(atual => !atual)} />
+          <Acao icon="keyboard" label="Código manual" onPress={abrirCodigoManual} />
+          <Acao icon="help" label="Ajuda" onPress={() => {}} />
         </View>
       </SafeAreaView>
     </View>
-    {procurar && <NavegacaoOperador ativa="Ler QR" onSelecionar={aba => registar('barra de navegação', { aba })} />}
-    {estado === 'lido' && <FolhaInferior titulo="Parcela detetada" onFechar={() => lerNovamente('fechar folha')}>
+    {procurar && <NavegacaoOperador ativa="Ler QR" />}
+    {estado === 'lido' && <FolhaInferior titulo="Parcela detetada" onFechar={lerNovamente}>
       <Card style={styles.detetada}>
         <View style={styles.linhaDetetada}><AppText variant="subtitle" style={styles.grow}>{parcela.id} · {parcela.cultura}</AppText><StatusBadge label={parcela.estado} tone={parcela.tom} /></View>
         <AppText variant="caption" color={colors.secondary}>{parcela.campo} · {parcela.area} · {parcela.resumo}</AppText>
       </Card>
       <AppText variant="action">{tarefas.length === 0 ? 'Sem tarefas pendentes atribuídas a si nesta parcela' : `${tarefas.length === 1 ? '1 tarefa atribuída' : `${tarefas.length} tarefas atribuídas`} a si nesta parcela`}</AppText>
-      {tarefas.slice(0, 1).map(t => <CartaoTarefa key={t.id} tarefa={t} operador={operador.nome} onPress={() => registar('cartão de tarefa', { tarefaId: t.id })} />)}
-      <Button label="Ver parcela e tarefa" icon={<Icon name="arrowRight" color={colors.surface} />} onPress={() => registar('Ver parcela e tarefa', { parcelaId: parcela.id })} />
-      <Button label="Ler outro código" variant="outline" icon={<Icon name="scan" />} onPress={() => lerNovamente('Ler outro código')} />
+      {tarefas.slice(0, 1).map(t => <CartaoTarefa key={t.id} tarefa={t} operador={operador.nome} onPress={() => {}} />)}
+      <Button label="Ver parcela e tarefa" icon={<Icon name="arrowRight" color={colors.surface} />} onPress={() => {}} />
+      <Button label="Ler outro código" variant="outline" icon={<Icon name="scan" />} onPress={lerNovamente} />
     </FolhaInferior>}
-    {estado === 'naoReconhecido' && <FolhaInferior titulo="Código não reconhecido" onFechar={() => lerNovamente('fechar folha')}>
+    {estado === 'naoReconhecido' && <FolhaInferior titulo="Código não reconhecido" onFechar={lerNovamente}>
       <Notice tone="danger" textVariant="caption" icon={<Icon name="alert" size={18} color={colors.red} />}>Este código QR não corresponde a nenhuma parcela da {empresa.nome}</Notice>
       <AppText color={colors.secondary}>Confirme que está a ler a etiqueta da parcela e que o código não está danificado. Também pode introduzir o código impresso por baixo do QR.</AppText>
-      <Button label="Tentar novamente" icon={<Icon name="scan" color={colors.surface} />} onPress={() => lerNovamente('Tentar novamente')} />
-      <Button label="Introduzir código manualmente" variant="outline" icon={<Icon name="keyboard" />} onPress={() => abrirCodigoManual('Introduzir código manualmente')} />
+      <Button label="Tentar novamente" icon={<Icon name="scan" color={colors.surface} />} onPress={lerNovamente} />
+      <Button label="Introduzir código manualmente" variant="outline" icon={<Icon name="keyboard" />} onPress={abrirCodigoManual} />
     </FolhaInferior>}
-    {estado === 'manual' && <FolhaInferior titulo="Introduzir código" onFechar={() => lerNovamente('fechar folha')}>
+    {estado === 'manual' && <FolhaInferior titulo="Introduzir código" onFechar={lerNovamente}>
       <TextField label="Código da parcela" value={codigo} error={erroCodigo} autoCapitalize="characters" autoCorrect={false} returnKeyType="done"
         onChangeText={escreverCodigo} onSubmitEditing={confirmarCodigo} />
       <Button label="Confirmar código" icon={<Icon name="arrowRight" color={colors.surface} />} onPress={confirmarCodigo} />
-      <Button label="Ler código QR" variant="outline" icon={<Icon name="scan" />} onPress={() => lerNovamente('Ler código QR')} />
+      <Button label="Ler código QR" variant="outline" icon={<Icon name="scan" />} onPress={lerNovamente} />
     </FolhaInferior>}
     {mostrarDialogo && <DialogoPermissao titulo="“CampoVivo” pretende aceder à câmara" descricao="A câmara é usada apenas para ler os códigos QR afixados nas parcelas." recusar="Não permitir" permitir="Permitir"
       onRecusar={recusar} onPermitir={permitir} />}

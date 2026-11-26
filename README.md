@@ -70,20 +70,16 @@ Os assets de Parcelas ficam em `src/assets/parcelas/`. Execute `node scripts/pre
 
 Os ecrãs do Operador (21 a 25b) estão em `src/operador/` e os do Administrador (26 a 29) em `src/administrador/`, com as mesmas pastas e padrões de `src/agricultor/`. Reutilizam os componentes, o validador de datas (`dataParaISO`) e o normalizador de pesquisa do Agricultor; os componentes partilhados só ganharam props opcionais, sem mudar o comportamento do Agricultor.
 
-**Consola.** Estes dois perfis têm exceções às regras gerais (ver [REGRAS_DESENVOLVIMENTO.md](./REGRAS_DESENVOLVIMENTO.md#exceções-operador-e-administrador)): todas as interações, DTOs e pedidos que seriam feitos ao backend são impressos com `console.log`, sempre com as palavras-passe mascaradas.
+**Consola.** Estes dois perfis têm exceções às regras gerais (ver [REGRAS_DESENVOLVIMENTO.md](./REGRAS_DESENVOLVIMENTO.md#exceções-operador-e-administrador)): só são impressos com `console.log` os DTOs com dados (formulários submetidos, código de parcela lido ou introduzido, alertas lidos e filtros aplicados), com as palavras-passe mascaradas, e os pedidos que seriam feitos ao backend. Toques, texto escrito e botões sem ação não escrevem nada.
 
-```text
-[Operador][21 · As minhas tarefas] Ação "abrir ecrã"
-[Operador][21 · As minhas tarefas] Pedido simulado GET /operadores/joao/tarefas
-[Operador][25b · Alertas] Ação "marcar como lidas": { notificacaoIds: ['n1', 'n2'] }
-[Operador] DTO "leituraAlertas": { operadorId: 'joao', notificacaoIds: ['n1', 'n2'] }
-[Operador][25b · Alertas] Pedido simulado PATCH /operadores/joao/notificacoes/lidas · corpo: DTO "leituraAlertas"
-[Administrador][26 · Empresas] Pedido simulado GET /admin/empresas?localidade=Chaves
+```
+[Operador] DTO "leituraQr": { operadorId: 'joao', parcelaId: 'P01', conteudo: 'P01' }
+[Operador][22 · Ler QR] Pedido simulado GET /parcelas/P01?operadorId=joao
 ```
 
 Não há `fetch` nem backend: os pedidos só descrevem o que seria enviado. Seguem as boas práticas combinadas: um GET ao abrir cada ecrã; separadores e pesquisa por texto filtram no cliente, sem pedidos; filtros com "Aplicar" (ou ao confirmar um seletor) fazem um GET com query params; submissões fazem POST/PATCH com o DTO já validado; marcar alertas como lidos é um PATCH com atualização otimista; nunca um pedido por item.
 
-**Contexts.** `OperadorProvider` guarda os últimos DTOs (`conclusaoTarefa`, `observacaoTarefa`, `leituraAlertas`, `leituraQr`) e as notificações; os contadores dos ecrãs 21, 25 e 25b derivam desse estado. `AdministradorProvider` guarda os DTOs de consulta (`pesquisa`, `filtro`, `selecaoEmpresa`, `selecaoCampo`, `selecaoParcela`, `selecaoUtilizador`) e a empresa selecionada. Ambos expõem `registarAcao` e `registarPedido`; o hook `useRegistoEcra` de cada módulo regista a abertura e o fecho de cada ecrã.
+**Contexts.** `OperadorProvider` guarda os últimos DTOs (`conclusaoTarefa`, `observacaoTarefa`, `leituraAlertas`, `leituraQr`) e as notificações; os contadores dos ecrãs 21, 25 e 25b derivam desse estado. `AdministradorProvider` guarda o DTO dos filtros aplicados (`filtro`) e a empresa selecionada. Ambos expõem `registarPedido`; o hook `usePedidos` de cada módulo faz o GET inicial de cada ecrã.
 
 **Formulários.** Os ecrãs 24 e 24b começam vazios; `<ObservacaoScreen demonstrarPreenchido />` e `<ConcluirTarefaScreen demonstrarPreenchido />` mostram o estado do Figma. A data de colheita rejeita dias impossíveis (31/02), trata anos bissextos e segue no DTO como `YYYY-MM-DD` (ou `null`).
 
@@ -110,6 +106,6 @@ Execute `node scripts/check-agricultor-validation.cjs` para conferir datas/horas
 
 Execute `node scripts/check-agricultor-interactions.cjs` para verificar os eventos reais de submissão, os DTOs em memória, seletores, pesquisa, filtros e leitura de notificações. O script usa um adaptador de hooks nos testes de eventos e também renderiza as nove composições com React/React Native Web reais; não substitui a conferência visual e de teclado em um dispositivo.
 
-Execute `node scripts/check-operador-validation.cjs` e `node scripts/check-administrador-validation.cjs` para as validações e os filtros desses perfis, `node scripts/check-registo-consola.cjs` para o formato da consola e o mascaramento das palavras-passe, e `node scripts/check-perfis-interactions.cjs` para os eventos, DTOs e registos dos ecrãs 21 a 29 (inclui a renderização com React Native Web).
+Execute `node scripts/check-operador-validation.cjs` e `node scripts/check-administrador-validation.cjs` para as validações e os filtros desses perfis, `node scripts/check-registo-consola.cjs` para o formato da consola e o mascaramento das palavras-passe, e `node scripts/check-perfis-interactions.cjs` para os DTOs e pedidos dos ecrãs 21 a 29 (inclui a renderização com React Native Web).
 
 Para verificar o bundle web, use `npx expo export --platform web`.

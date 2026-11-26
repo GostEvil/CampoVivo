@@ -15,7 +15,7 @@ import { camposAdmin, detalheP01Admin, empresasAdmin, legendaParcelasAdmin, tota
 import { ecrasAdministrador } from '../constants/ecras';
 import { rotasAdministrador } from '../constants/rotas';
 import { useAdministrador } from '../hooks/useAdministrador';
-import { useRegistoEcra } from '../hooks/useRegistoEcra';
+import { usePedidos } from '../hooks/usePedidos';
 import type { FiltrosCampos } from '../types/DadosAdministrador';
 import { filtrarCampos } from '../validators/filtrarConsulta';
 
@@ -30,7 +30,7 @@ function Medida({ rotulo, valor }: { rotulo: string; valor: string }) {
 }
 
 export function CamposAdminScreen() {
-  const { registar, pedido } = useRegistoEcra(ecrasAdministrador.campos, rotasAdministrador.campos);
+  const pedido = usePedidos(ecrasAdministrador.campos, rotasAdministrador.campos);
   const { registrarDTO } = useAdministrador();
   const [busca, setBusca] = useState('');
   const [filtrosVisiveis, setFiltrosVisiveis] = useState(true);
@@ -44,49 +44,20 @@ export function CamposAdminScreen() {
   const empresa = empresasAdmin.find(e => e.id === campo?.empresaId);
   const p01 = parcela.id === 'P01';
 
-  function pesquisar(texto: string) {
-    registar('escrever pesquisa', { termo: texto });
-    registrarDTO('pesquisa', { recurso: 'campos', termo: texto.trim() });
-    setBusca(texto);
-  }
-  function alternarFiltros() {
-    registar('botão de filtros', { visiveis: !filtrosVisiveis });
-    setFiltrosVisiveis(atual => !atual);
-  }
-  function abrirSeletor() {
-    registar('abrir seletor', { seletor: 'Âmbito da listagem' });
-    setSeletorAberto(true);
-  }
-  function cancelarSeletor() {
-    registar('cancelar seletor', { seletor: 'Âmbito da listagem' });
-    setSeletorAberto(false);
-  }
   // Confirmar o seletor aplica o filtro: um pedido com a empresa como query param.
   function aplicarAmbito(valor: string) {
     const novos: FiltrosCampos = valor === todas ? {} : { empresaId: valor };
-    registar('confirmar seletor', { seletor: 'Âmbito da listagem', valor });
     registrarDTO('filtro', { recurso: 'campos', filtros: novos });
     pedido({ metodo: 'GET', rota: rotasAdministrador.campos, query: novos });
     setFiltros(novos);
     setSeletorAberto(false);
   }
-  function escolherCampo(id: string, empresaId: string) {
-    registar('cartão de campo', { campoId: id });
-    registrarDTO('selecaoCampo', { empresaId, campoId: id });
-    setCampoId(id);
-  }
-  function escolherParcela(nova: ParcelaMapa) {
-    registar('parcela do mapa', { parcelaId: nova.id });
-    if (campo) registrarDTO('selecaoParcela', { campoId: campo.id, parcelaId: nova.id });
-    setParcela(nova);
-  }
-
-  return <AdministradorScreen title="Campos e detalhe" subtitle="Administrador · Inspeção entre empresas" aba="Campos" onSelecionarAba={aba => registar('barra de navegação', { aba })}>
-    <PesquisaCampos valor={busca} onChange={pesquisar} placeholder="Pesquisar em todos os campos" filtrosVisiveis={filtrosVisiveis} alternarFiltros={alternarFiltros} />
-    {filtrosVisiveis && <CampoSelecao label="Âmbito da listagem" valor={opcoesAmbito.find(o => o.value === (filtros.empresaId ?? todas))?.label} onPress={abrirSeletor} />}
+  return <AdministradorScreen title="Campos e detalhe" subtitle="Administrador · Inspeção entre empresas" aba="Campos">
+    <PesquisaCampos valor={busca} onChange={setBusca} placeholder="Pesquisar em todos os campos" filtrosVisiveis={filtrosVisiveis} alternarFiltros={() => setFiltrosVisiveis(atual => !atual)} />
+    {filtrosVisiveis && <CampoSelecao label="Âmbito da listagem" valor={opcoesAmbito.find(o => o.value === (filtros.empresaId ?? todas))?.label} onPress={() => setSeletorAberto(true)} />}
     {visiveis.map(c => {
       const ativo = c.id === campo?.id;
-      return <Pressable key={c.id} accessibilityRole="button" accessibilityState={{ selected: ativo }} onPress={() => escolherCampo(c.id, c.empresaId)}>
+      return <Pressable key={c.id} accessibilityRole="button" accessibilityState={{ selected: ativo }} onPress={() => setCampoId(c.id)}>
         <Card style={[styles.campo, ativo && styles.ativo]}>
           <AppText variant="action">{c.nome} · {c.localidade}</AppText>
           <AppText variant="caption" color={colors.secondary}>{empresasAdmin.find(e => e.id === c.empresaId)?.nome} · {c.area} · {c.parcelas} parcelas</AppText>
@@ -98,7 +69,7 @@ export function CamposAdminScreen() {
     {campo && empresa && <>
       <Notice tone="success" textVariant="caption" icon={<Icon name="info" size={18} />}>Detalhe em consulta: {empresa.nome} → {campo.nome} → {parcela.id}</Notice>
       <AppText variant="subtitle">Parcelas do campo</AppText>
-      <MapaParcelas selecionada={parcela} onSelecionar={escolherParcela} />
+      <MapaParcelas selecionada={parcela} onSelecionar={setParcela} />
       <View style={styles.badges}><StatusBadge label="● Cultivada" tone="success" /><StatusBadge label="● Livre" /></View>
       <Card style={styles.parcela}>
         <View style={styles.linha}><AppText variant="subtitle" style={styles.grow}>{parcela.id} · {parcela.nome}</AppText><StatusBadge label={parcela.status} tone={parcela.id === 'P04' ? 'neutral' : 'success'} /></View>
@@ -113,7 +84,7 @@ export function CamposAdminScreen() {
       </Card>
       <AppText variant="caption" color={colors.secondary}>{legendaParcelasAdmin}</AppText>
     </>}
-    {seletorAberto && <SeletorModal title="Âmbito da listagem" opcoes={opcoesAmbito} valor={filtros.empresaId ?? todas} onSelecionarOpcao={valor => registar('opção do seletor', { seletor: 'Âmbito da listagem', valor })} onConfirm={aplicarAmbito} onClose={cancelarSeletor} />}
+    {seletorAberto && <SeletorModal title="Âmbito da listagem" opcoes={opcoesAmbito} valor={filtros.empresaId ?? todas} onConfirm={aplicarAmbito} onClose={() => setSeletorAberto(false)} />}
   </AdministradorScreen>;
 }
 const styles = StyleSheet.create({

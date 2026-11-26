@@ -15,7 +15,7 @@ import { empresasAdmin, utilizadoresAdmin } from '../constants/demonstracao';
 import { ecrasAdministrador } from '../constants/ecras';
 import { rotasAdministrador } from '../constants/rotas';
 import { useAdministrador } from '../hooks/useAdministrador';
-import { useRegistoEcra } from '../hooks/useRegistoEcra';
+import { usePedidos } from '../hooks/usePedidos';
 import type { FiltrosUtilizadores, TipoUtilizadorAdmin } from '../types/DadosAdministrador';
 import { filtrarUtilizadores } from '../validators/filtrarConsulta';
 
@@ -26,7 +26,7 @@ const opcoesTipo = [{ value: 'todos' as const, label: 'Todos' }, { value: 'Agric
 const nomeEmpresa = (id: string) => empresasAdmin.find(e => e.id === id)?.nome ?? '';
 
 export function UtilizadoresScreen() {
-  const { registar, pedido } = useRegistoEcra(ecrasAdministrador.utilizadores, rotasAdministrador.utilizadores);
+  const pedido = usePedidos(ecrasAdministrador.utilizadores, rotasAdministrador.utilizadores);
   const { registrarDTO } = useAdministrador();
   const [busca, setBusca] = useState('');
   const [filtrosVisiveis, setFiltrosVisiveis] = useState(true);
@@ -36,27 +36,9 @@ export function UtilizadoresScreen() {
   const visiveis = filtrarUtilizadores(utilizadoresAdmin, busca, filtros);
   const utilizador = visiveis.find(u => u.id === selecionadoId) ?? visiveis[0];
 
-  function pesquisar(texto: string) {
-    registar('escrever pesquisa', { termo: texto });
-    registrarDTO('pesquisa', { recurso: 'utilizadores', termo: texto.trim() });
-    setBusca(texto);
-  }
-  function alternarFiltros() {
-    registar('botão de filtros', { visiveis: !filtrosVisiveis });
-    setFiltrosVisiveis(atual => !atual);
-  }
-  function abrirSeletor() {
-    registar('abrir seletor', { seletor: 'Empresa' });
-    setSeletorAberto(true);
-  }
-  function cancelarSeletor() {
-    registar('cancelar seletor', { seletor: 'Empresa' });
-    setSeletorAberto(false);
-  }
   // Confirmar o seletor aplica o filtro: um pedido com os filtros como query params.
   function aplicarEmpresa(valor: string) {
     const novos: FiltrosUtilizadores = { empresaId: valor === todas ? undefined : valor, tipo: filtros.tipo };
-    registar('confirmar seletor', { seletor: 'Empresa', valor });
     registrarDTO('filtro', { recurso: 'utilizadores', filtros: novos });
     pedido({ metodo: 'GET', rota: rotasAdministrador.utilizadores, query: novos });
     setFiltros(novos);
@@ -65,23 +47,16 @@ export function UtilizadoresScreen() {
   // Separadores de tipo: os utilizadores já estão carregados, por isso filtram no cliente.
   function escolherTipo(tipo: Tipo) {
     const novos: FiltrosUtilizadores = { empresaId: filtros.empresaId, tipo: tipo === 'todos' ? undefined : tipo };
-    registar('separador de tipo', { tipo, filtradoNoCliente: true });
     registrarDTO('filtro', { recurso: 'utilizadores', filtros: novos });
     setFiltros(novos);
   }
-  function escolherUtilizador(utilizadorId: string, empresaId: string) {
-    registar('cartão de utilizador', { utilizadorId });
-    registrarDTO('selecaoUtilizador', { utilizadorId, empresaId });
-    setSelecionadoId(utilizadorId);
-  }
-
-  return <AdministradorScreen title="Utilizadores" subtitle="Administrador · Diretório global" aba="Utilizadores" onSelecionarAba={aba => registar('barra de navegação', { aba })}>
-    <PesquisaCampos valor={busca} onChange={pesquisar} placeholder="Pesquisar nome ou email" filtrosVisiveis={filtrosVisiveis} alternarFiltros={alternarFiltros} rotuloFiltros="Filtros de utilizadores" />
+  return <AdministradorScreen title="Utilizadores" subtitle="Administrador · Diretório global" aba="Utilizadores">
+    <PesquisaCampos valor={busca} onChange={setBusca} placeholder="Pesquisar nome ou email" filtrosVisiveis={filtrosVisiveis} alternarFiltros={() => setFiltrosVisiveis(atual => !atual)} rotuloFiltros="Filtros de utilizadores" />
     {filtrosVisiveis && <>
-      <CampoSelecao label="Empresa" valor={opcoesEmpresa.find(o => o.value === (filtros.empresaId ?? todas))?.label} onPress={abrirSeletor} />
+      <CampoSelecao label="Empresa" valor={opcoesEmpresa.find(o => o.value === (filtros.empresaId ?? todas))?.label} onPress={() => setSeletorAberto(true)} />
       <Filtros label="Tipo de utilizador" opcoes={opcoesTipo} valor={filtros.tipo ?? 'todos'} onChange={escolherTipo} />
     </>}
-    {visiveis.map(u => <PessoaCard key={u.id} nome={u.nome} iniciais={u.iniciais} detalhe={`${u.tipo} · ${nomeEmpresa(u.empresaId)}`} selected={u.id === utilizador?.id} onPress={() => escolherUtilizador(u.id, u.empresaId)} />)}
+    {visiveis.map(u => <PessoaCard key={u.id} nome={u.nome} iniciais={u.iniciais} detalhe={`${u.tipo} · ${nomeEmpresa(u.empresaId)}`} selected={u.id === utilizador?.id} onPress={() => setSelecionadoId(u.id)} />)}
     {visiveis.length === 0 && <AppText color={colors.secondary}>Não foram encontrados utilizadores.</AppText>}
     {utilizador && <>
       <AppText variant="subtitle">Detalhes · Apenas leitura</AppText>
@@ -93,7 +68,7 @@ export function UtilizadoresScreen() {
       </Card>
     </>}
     <Notice tone="info" textVariant="caption" icon={<Icon name="info" size={18} color={colors.infoText} />}>Os administradores são registados diretamente na base de dados. Não existe registo público de administrador.</Notice>
-    {seletorAberto && <SeletorModal title="Empresa" opcoes={opcoesEmpresa} valor={filtros.empresaId ?? todas} onSelecionarOpcao={valor => registar('opção do seletor', { seletor: 'Empresa', valor })} onConfirm={aplicarEmpresa} onClose={cancelarSeletor} />}
+    {seletorAberto && <SeletorModal title="Empresa" opcoes={opcoesEmpresa} valor={filtros.empresaId ?? todas} onConfirm={aplicarEmpresa} onClose={() => setSeletorAberto(false)} />}
   </AdministradorScreen>;
 }
 function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {

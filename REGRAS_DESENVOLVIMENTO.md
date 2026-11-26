@@ -182,19 +182,17 @@ Estas exceções valem **só** para `src/operador/` (ecrãs 21 a 25b) e `src/adm
 | Regra geral | Exceção nestes perfis |
 | --- | --- |
 | Não imprimir DTOs; inspecionar pelo React DevTools. | Todo o DTO criado, submetido, alterado ou lido é impresso com `registarDTONaConsola`, que mascara palavras-passe. |
-| Sem registos de interação. | Todas as interações são impressas com `registarAcaoNaConsola(modulo, ecra, acao, dados?)`, com o mesmo mascaramento. |
 | Sem pedidos ao backend. | Continua sem `fetch`; os pedidos que seriam feitos são descritos com `registarPedidoNaConsola` (método, rota, query e nome do DTO do corpo). |
 | Não instalar bibliotecas apenas para organizar. | É permitido instalar `expo-camera` para o leitor QR do ecrã 22. |
-| Context só com estado partilhado. | O Administrador passa a ter `AdministradorContext` (DTOs de consulta e empresa selecionada). |
-| Botões de navegação sem ação. | Continuam sem navegar, mas registam o toque (incluindo Terminar sessão, Voltar/Fechar e a barra inferior). |
+| Context só com estado partilhado. | O Administrador passa a ter `AdministradorContext` (DTO dos filtros aplicados e empresa selecionada). |
 
 ### Consola
 
-- Formato: `[Operador][22 · Ler QR] Ação "lanterna": { ligada: true }`. Os nomes dos ecrãs estão em `constants/ecras.ts` de cada módulo.
-- Registar no handler do evento, nunca durante a renderização, e uma só linha de ação por interação. O resultado da validação vai nos dados dessa linha (`errosDeValidacao`), não numa segunda linha.
-- Registar: botões, cartões, separadores, ícones e opções; filtros; texto escrito (a cada alteração); caixas de confirmação; abrir, escolher, confirmar e cancelar seletores e folhas; seleção de parcela; marcar alertas como lidos; abertura e fecho do ecrã; eventos da câmara.
-- Os Contexts expõem `registarAcao` e `registarPedido`. Os ecrãs usam `useRegistoEcra(ecra, rotaInicial?)`, que regista a abertura, o GET inicial e o fecho (limpeza do `useEffect`) e devolve `registar` e `pedido` já associados ao ecrã.
-- Os componentes não chamam Contexts: recebem callbacks opcionais (`BarraNavegacao.onSelecionar`, `OpcaoConta.onPress`, `AgricultorScreen.onFecharOuVoltar`, `SeletorModal.onSelecionarOpcao`, `PesquisaCampos.rotuloFiltros`, `DialogoPermissao.onPermitir/onRecusar`). Sem essas props, o Agricultor comporta-se como antes.
+- A consola recebe **só** DTOs com dados e pedidos simulados. Toques, navegação, texto escrito, seletores, erros de validação, câmara e botões sem ação não escrevem nada.
+- DTOs impressos: formulários submetidos e válidos (`conclusaoTarefa`, `observacaoTarefa`), leitura ou introdução manual de um código válido (`leituraQr`), alertas marcados como lidos (`leituraAlertas`) e filtros aplicados (`filtro`). Pesquisa por texto e seleções por toque não geram DTO.
+- Formato dos pedidos: `[Operador][22 · Ler QR] Pedido simulado GET /parcelas/P01?operadorId=joao`. Os nomes dos ecrãs estão em `constants/ecras.ts` de cada módulo.
+- Registar no handler do evento, nunca durante a renderização.
+- Os Contexts expõem `registarPedido`. Os ecrãs usam `usePedidos(ecra, rotaInicial?)`, que faz o GET inicial e devolve a função de pedido já associada ao ecrã.
 
 ### Pedidos simulados
 
@@ -213,7 +211,7 @@ As rotas estão em `constants/rotas.ts`. O backend, quando existir, volta a vali
 
 - `useState`: campos, filtros pendentes e aplicados, pesquisa, seleções, erros, folhas, seletores e estado do leitor QR.
 - `useContext`: sempre por `useOperador()` / `useAdministrador()`. O Operador guarda as notificações; os contadores dos ecrãs 21, 25 e 25b derivam delas.
-- `useEffect`: só para efeitos reais (registo de abertura/fecho do ecrã, permissão e ciclo de vida da câmara), com limpeza. As listas filtradas são calculadas na renderização com as funções puras de `administrador/validators/filtrarConsulta.ts`.
+- `useEffect`: só para efeitos reais (o GET inicial ao abrir o ecrã). As listas filtradas são calculadas na renderização com as funções puras de `administrador/validators/filtrarConsulta.ts`.
 
 ### Formulários do Operador
 
@@ -228,7 +226,6 @@ As rotas estão em `constants/rotas.ts`. O backend, quando existir, volta a vali
 - O conteúdo é interpretado por `lerCodigoParcela` (`campovivo:parcela:P01` a `P04`). Válido: estado "lido", DTO `leituraQr` e `GET /parcelas/:id?operadorId=`. Inválido: estado "naoReconhecido", sem DTO.
 - Introdução manual (estado "manual"): "Código manual" e "Introduzir código manualmente" abrem uma folha preenchida com `codigoManualDemonstracao` (`P01`). `lerCodigoManual` aceita `P01` a `P04` ou o conteúdo completo do QR; um código válido segue o mesmo percurso de uma leitura (DTO `leituraQr`, GET e estado "lido") e não precisa da câmara.
 - Uma `useRef` bloqueia leituras repetidas até "Ler outro código" ou "Tentar novamente": o leitor dispara várias vezes antes de a nova renderização retirar o handler.
-- Dois `useEffect` com efeitos reais: registar cada mudança da permissão do sistema e o ciclo de vida da câmara ("câmara ligada" / "câmara desligada" na limpeza).
 - As mudanças de estado são locais ao ecrã; a prop `estado` do `App.tsx` só define o estado inicial. O ecrã 24c (anexar fotografia) continua simulado.
 
 ### Verificação

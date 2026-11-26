@@ -12,18 +12,17 @@ import { CartaoTarefa, rotuloEstado, tomEstado } from '../components/CartaoTaref
 import { IconeDestaque } from '../components/IconeDestaque';
 import { OperadorScreen } from '../components/OperadorScreen';
 import { PushNotificacao } from '../components/PushNotificacao';
-import type { AbaOperador } from '../components/NavegacaoOperador';
 import { dataExtensoDemonstracao, operador, subtituloOperador, tarefasOperador, totalTarefasDia } from '../constants/demonstracao';
 import { ecrasOperador } from '../constants/ecras';
 import { rotasOperador } from '../constants/rotas';
 import { useOperador } from '../hooks/useOperador';
-import { useRegistoEcra } from '../hooks/useRegistoEcra';
-import type { EstadoTarefaOperador, TarefaOperador } from '../types/DadosOperador';
+import { usePedidos } from '../hooks/usePedidos';
+import type { EstadoTarefaOperador } from '../types/DadosOperador';
 
 export function MinhasTarefasScreen({ push = false, vazio = false }: { push?: boolean; vazio?: boolean }) {
   const ecraAtual = vazio ? ecrasOperador.tarefasVazio : push ? ecrasOperador.tarefasPush : ecrasOperador.tarefas;
   // Um só GET ao abrir; os separadores filtram no cliente, sem novos pedidos.
-  const { registar } = useRegistoEcra(ecraAtual, rotasOperador.tarefas);
+  usePedidos(ecraAtual, rotasOperador.tarefas);
   const { notificacoes } = useOperador();
   const [estado, setEstado] = useState<EstadoTarefaOperador>('pendente');
   const porLer = notificacoes.filter(n => !n.lida).length;
@@ -37,18 +36,9 @@ export function MinhasTarefasScreen({ push = false, vazio = false }: { push?: bo
     { value: 'concluida' as const, label: vazio ? `Concluídas (${concluidas})` : 'Concluídas' },
   ];
 
-  function mudarEstado(novo: EstadoTarefaOperador) {
-    registar('separador de estado', { estado: novo, filtradoNoCliente: true });
-    setEstado(novo);
-  }
-  function abrirTarefa(tarefa: TarefaOperador) {
-    registar('cartão de tarefa', { tarefaId: tarefa.id, parcelaId: tarefa.parcelaId });
-  }
-  const navegar = (aba: AbaOperador) => registar('barra de navegação', { aba });
-
-  const filtros = <Filtros label="Estado das tarefas" opcoes={opcoes} valor={estado} onChange={mudarEstado} />;
+  const filtros = <Filtros label="Estado das tarefas" opcoes={opcoes} valor={estado} onChange={setEstado} />;
   const ecra = vazio
-    ? <OperadorScreen title="As minhas tarefas" subtitle={subtituloOperador} aba="Tarefas" onSelecionarAba={navegar}>
+    ? <OperadorScreen title="As minhas tarefas" subtitle={subtituloOperador} aba="Tarefas">
       {filtros}
       <View style={styles.vazio}>
         <IconeDestaque icon="clipboardCheck" />
@@ -56,9 +46,9 @@ export function MinhasTarefasScreen({ push = false, vazio = false }: { push?: bo
         <AppText color={colors.secondary} style={styles.centro}>Não tem tarefas pendentes. Quando o agricultor lhe atribuir uma nova tarefa, recebe uma notificação.</AppText>
       </View>
       <Notice tone="success" textVariant="caption" icon={<Icon name="circleCheck" size={18} />}>Hoje concluiu {concluidas} tarefas na Quinta da Veiga.</Notice>
-      <Button label="Ler código QR de uma parcela" variant="soft" icon={<Icon name="scan" />} onPress={() => registar('Ler código QR de uma parcela')} />
+      <Button label="Ler código QR de uma parcela" variant="soft" icon={<Icon name="scan" />} onPress={() => {}} />
     </OperadorScreen>
-    : <OperadorScreen title="As minhas tarefas" subtitle={subtituloOperador} aba="Tarefas" onSelecionarAba={navegar}>
+    : <OperadorScreen title="As minhas tarefas" subtitle={subtituloOperador} aba="Tarefas">
       <Card style={styles.resumo}>
         <View style={styles.row}><AppText variant="subtitle" style={styles.grow}>O seu dia no campo</AppText><StatusBadge label={dataExtensoDemonstracao} tone="success" /></View>
         <AppText>{concluidas} de {totalTarefasDia} tarefas do dia concluída</AppText>
@@ -68,12 +58,12 @@ export function MinhasTarefasScreen({ push = false, vazio = false }: { push?: bo
       {filtros}
       <AppText variant="subtitle">Atribuídas a si</AppText>
       {visiveis.map(t => t.estado === 'emCurso'
-        ? <Pressable key={t.id} accessibilityRole="button" onPress={() => abrirTarefa(t)}><Card style={styles.curso}>
+        ? <Pressable key={t.id} accessibilityRole="button" onPress={() => {}}><Card style={styles.curso}>
           <View style={styles.row}><AppText variant="action" style={styles.grow}>{t.titulo}</AppText><StatusBadge label={rotuloEstado[t.estado]} tone={tomEstado[t.estado]} /></View>
           <AppText variant="caption" color={colors.secondary}>{t.campo} · {t.prazo} · {operador.nome}</AppText>
           <AppText variant="caption">{t.descricao}</AppText>
         </Card></Pressable>
-        : <CartaoTarefa key={t.id} tarefa={t} operador={operador.nome} onPress={() => abrirTarefa(t)} />)}
+        : <CartaoTarefa key={t.id} tarefa={t} operador={operador.nome} onPress={() => {}} />)}
       {visiveis.length === 0 && <AppText color={colors.secondary}>Não existem tarefas neste estado.</AppText>}
       <AppText variant="caption" color={colors.secondary}>Consulte a parcela pela tarefa ou através do seu código QR.</AppText>
     </OperadorScreen>;
