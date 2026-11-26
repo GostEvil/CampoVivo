@@ -221,6 +221,15 @@ As rotas estão em `constants/rotas.ts`. O backend, quando existir, volta a vali
 - A data de colheita usa `dataParaISO` do Agricultor: rejeita dias impossíveis e trata anos bissextos; no DTO segue como `YYYY-MM-DD` ou `null`.
 - Dados demonstrativos ficam em `constants/demonstracao.ts`; cores fixas do leitor QR e do diálogo de permissão em `theme.ts` (`leitorQr`, `dialogoSistema`).
 
+### Câmara do leitor QR (ecrã 22)
+
+- `CameraView` com `barcodeScannerSettings={{ barcodeTypes: ['qr'] }}` e `onBarcodeScanned` só no estado "procurar" (`undefined` nos restantes).
+- Permissão com `useCameraPermissions`. O estado da permissão é derivado por `acessoCamera` (`validators/lerCodigoParcela.ts`): por pedir, concedida, recusada (pode pedir de novo) ou definitiva (só pelas definições do sistema, com `Linking.openSettings`).
+- O conteúdo é interpretado por `lerCodigoParcela` (`campovivo:parcela:P01` a `P04`). Válido: estado "lido", DTO `leituraQr` e `GET /parcelas/:id?operadorId=`. Inválido: estado "naoReconhecido", sem DTO.
+- Uma `useRef` bloqueia leituras repetidas até "Ler outro código" ou "Tentar novamente": o leitor dispara várias vezes antes de a nova renderização retirar o handler.
+- Dois `useEffect` com efeitos reais: registar cada mudança da permissão do sistema e o ciclo de vida da câmara ("câmara ligada" / "câmara desligada" na limpeza).
+- As mudanças de estado são locais ao ecrã; a prop `estado` do `App.tsx` só define o estado inicial. O ecrã 24c (anexar fotografia) continua simulado.
+
 ### Verificação
 
 Além das verificações anteriores, executar `node scripts/check-operador-validation.cjs`, `node scripts/check-administrador-validation.cjs`, `node scripts/check-registo-consola.cjs` e `node scripts/check-perfis-interactions.cjs`.

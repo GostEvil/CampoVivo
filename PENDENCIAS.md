@@ -17,7 +17,7 @@ TypeScript, validadores, testes de eventos/DTOs, renderização das nove composi
 ## Operador e Administrador
 
 - [ ] Conferir no dispositivo (Expo Go) os ecrãs 21 a 29 e a consola do Metro: cada toque deve produzir uma linha `[Perfil][ecrã] Ação "..."`.
-- [ ] Ecrã 22: testar a leitura de um QR real (`campovivo:parcela:P01` a `P04`), a recusa e a recusa definitiva da permissão e a lanterna num telemóvel. Só pode ser confirmado num dispositivo físico.
+- [ ] Ecrã 22: testar num telemóvel com Expo Go a leitura de um QR real (`campovivo:parcela:P01` a `P04` e um QR qualquer para o 22c), a recusa e a recusa definitiva da permissão, "Abrir definições" e a lanterna. A lógica foi testada com um stub do `expo-camera` e os bundles web e Android compilam, mas a câmara real não foi testada num dispositivo.
 - [ ] Ecrã 24c (anexar fotografia) continua simulado: conta fotografias sem abrir câmara nem galeria.
 - [ ] O contador de notificações do Operador deriva das fixtures (2 não lidas). O Figma mostra "1 nova" no ecrã 25; confirmar com a equipa qual é o valor esperado.
 - [ ] A lanterna do ecrã 22 começa desligada (o Figma mostra-a ativa) para não ligar a luz ao abrir a câmara.
