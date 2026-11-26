@@ -10,6 +10,5 @@ export const rotasOperador = {
   parcela: (parcelaId: string) => `/parcelas/${parcelaId}`,
   tarefa: (tarefaId: string) => `/tarefas/${tarefaId}`,
   observacoes: (tarefaId: string) => `/tarefas/${tarefaId}/observacoes`,
-  leiturasQr: `/operadores/${operador.id}/leituras-qr`,
   sincronizar: `/operadores/${operador.id}/sincronizacao`,
 };

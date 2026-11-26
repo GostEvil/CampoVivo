@@ -45,7 +45,8 @@ export const leitorQr = {
   fundo: '#1A201C',
   textoSecundario: '#D9E9DA',
   textoAcao: '#E8EEE9',
-  escurecer: 'rgba(15, 25, 18, 0.62)',
+  // Mais leve do que a fotografia do Figma (0.62) para a imagem real da câmara continuar legível.
+  escurecerCamara: 'rgba(15, 25, 18, 0.35)',
   linha: '#BFE3C4',
   brilhoLinha: 'rgba(191, 227, 196, 0.9)',
   linhaInativa: 'rgba(255, 255, 255, 0.55)',

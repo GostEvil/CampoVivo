@@ -3,6 +3,16 @@
     "name": "CampoVivo",
     "slug": "campovivo",
     "version": "1.0.0",
-    "userInterfaceStyle": "light"
+    "userInterfaceStyle": "light",
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "A câmara é usada apenas para ler os códigos QR afixados nas parcelas.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
+    ]
   }
 }

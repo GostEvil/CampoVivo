@@ -32,4 +32,19 @@ assert.equal(dataParaISO('31/02/2026'), undefined);
 assert.ok(validarConclusao({ confirmouConclusao: false }).confirmouConclusao);
 assert.equal(Object.keys(validarConclusao({ confirmouConclusao: true })).length, 0);
 
-console.log('Operador: validações de observação, conclusão, datas reais e anos bissextos passaram.');
+// Leitor QR: formato campovivo:parcela:P01 e só parcelas conhecidas.
+const { lerCodigoParcela, acessoCamera } = loadValidator(path.join(root, 'lerCodigoParcela.ts'));
+const parcelas = ['P01', 'P02', 'P03', 'P04'];
+assert.equal(lerCodigoParcela('campovivo:parcela:P01', parcelas), 'P01');
+assert.equal(lerCodigoParcela('  campovivo:parcela:P04\n', parcelas), 'P04');
+for (const conteudo of ['campovivo:parcela:P05', 'campovivo:parcela:p01', 'CAMPOVIVO:PARCELA:P01', 'campovivo:campo:P01', 'campovivo:parcela:P01:extra', 'P01', '', 'https://campovivo.pt/P01']) {
+  assert.equal(lerCodigoParcela(conteudo, parcelas), undefined, `Código aceite indevidamente: ${conteudo}`);
+}
+assert.equal(acessoCamera(null, false), 'aCarregar');
+assert.equal(acessoCamera({ granted: true, canAskAgain: true, status: 'granted' }, true), 'concedida');
+assert.equal(acessoCamera({ granted: false, canAskAgain: true, status: 'undetermined' }, false), 'porPedir');
+assert.equal(acessoCamera({ granted: false, canAskAgain: true, status: 'undetermined' }, true), 'recusada');
+assert.equal(acessoCamera({ granted: false, canAskAgain: true, status: 'denied' }, false), 'recusada');
+assert.equal(acessoCamera({ granted: false, canAskAgain: false, status: 'denied' }, false), 'definitiva');
+
+console.log('Operador: validações de observação, conclusão, datas reais, anos bissextos e leitor QR passaram.');

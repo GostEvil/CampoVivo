@@ -22,6 +22,12 @@ const react = {
     }];
   },
   useContext: context => contexts.get(context),
+  useRef(initial) {
+    const owner = rendering;
+    const index = owner.index++;
+    if (!(index in owner.slots)) owner.slots[index] = { current: initial };
+    return owner.slots[index];
+  },
   // Executa o efeito na primeira renderização ou quando as dependências mudam; guarda a limpeza.
   useEffect(fn, deps) {
     const owner = rendering;
@@ -37,12 +43,22 @@ const react = {
 };
 const native = new Proxy({
   StyleSheet: { create: styles => styles, absoluteFill: {}, absoluteFillObject: {} }, Platform: { OS: 'web' },
+  Linking: { openSettings: () => Promise.resolve() },
 }, { get: (target, key) => target[key] || key });
 let reactRuntime = react;
 let nativeRuntime = native;
 let safeAreaRuntime = { SafeAreaView: 'SafeAreaView', useSafeAreaInsets: () => ({ bottom: 0 }) };
 let svgRuntime = { __esModule: true, default: 'Svg', Path: 'Path', Line: 'Line' };
 const linhas = [];
+// expo-camera: a permissão e a resposta ao pedido são controladas pelo teste.
+const camara = {
+  permissao: { granted: true, canAskAgain: true, status: 'granted' },
+  resposta: { granted: true, canAskAgain: true, status: 'granted' },
+};
+const cameraRuntime = {
+  CameraView: function CameraView() { return null; },
+  useCameraPermissions: () => [camara.permissao, async () => { camara.permissao = camara.resposta; return camara.resposta; }],
+};
 const consola = { log: (...args) => linhas.push(args.map(a => typeof a === 'string' ? a : JSON.stringify(a)).join(' ')) };
 const cache = new Map();
 function load(filename) {
@@ -60,6 +76,7 @@ function load(filename) {
       if (name === 'react-native') return nativeRuntime;
       if (name === 'react-native-safe-area-context') return safeAreaRuntime;
       if (name === 'react-native-svg') return svgRuntime;
+      if (name === 'expo-camera') return cameraRuntime;
       if (/\.(png|jpe?g)$/.test(name)) return { uri: `file://${name}` };
       if (!name.startsWith('.')) return require(name);
       const resolved = path.resolve(path.dirname(filename), name);
@@ -98,6 +115,7 @@ function acao(executar, esperado) {
   return linhas.slice(antes);
 }
 
+async function main() {
 // ---------- Operador ----------
 const operadorRoot = path.join(__dirname, '../src/operador');
 const { OperadorProvider, OperadorContext } = load(path.join(operadorRoot, 'context/OperadorContext.tsx'));
@@ -179,16 +197,69 @@ assert.equal(ctxOp().ultimosDTOs.conclusaoTarefa.confirmouConclusao, true);
 assert.equal(find(renderOp(component(ConcluirTarefaScreen, { demonstrarPreenchido: true })), 'CaixaConfirmacao', 'label', 'Confirmo que concluí a tarefa').marcada, true);
 
 const { LerCodigoQrScreen } = load(path.join(operadorRoot, 'screens/LerCodigoQrScreen.tsx'));
+// 22a com permissão já concedida: Permitir fecha o diálogo e a câmara fica ativa.
 const qr = component(LerCodigoQrScreen, { estado: 'permissao' });
 renderOp(qr);
-acao(() => find(renderOp(qr), 'DialogoPermissao', 'permitir', 'Permitir').onPermitir(), '[Operador][22 · Ler QR] Ação "Permitir câmara"');
+assert.ok(linhas.includes('[Operador][22 · Ler QR] Ação "permissão da câmara": {"estado":"granted","podePedirDeNovo":true}'));
+assert.equal(count(renderOp(qr), 'CameraView'), 0, 'A câmara não fica ativa por baixo do diálogo');
+let promessa;
+acao(() => { promessa = find(renderOp(qr), 'DialogoPermissao', 'permitir', 'Permitir').onPermitir(); }, '[Operador][22 · Ler QR] Ação "Permitir câmara"');
+await promessa;
+assert.ok(linhas.at(-1).startsWith('[Operador][22 · Ler QR] Ação "resposta da permissão": {"estado":"granted"'));
 assert.equal(count(renderOp(qr), 'DialogoPermissao'), 0);
-acao(() => find(renderOp(qr), 'Acao', 'label', 'Lanterna').onPress(), '[Operador][22 · Ler QR] Ação "lanterna": {"ligada":true}');
-assert.equal(find(renderOp(qr), 'Acao', 'label', 'Lanterna').ativa, true);
+assert.ok(linhas.includes('[Operador][22 · Ler QR] Ação "câmara ligada"'));
+const camera = find(renderOp(qr), 'CameraView', 'facing', 'back');
+assert.equal(camera.barcodeScannerSettings.barcodeTypes.join(), 'qr');
+assert.equal(camera.enableTorch, false);
+acao(() => find(renderOp(qr), 'Acao', 'label', 'Lanterna').onPress(), '[Operador][22 · Ler QR] Ação "lanterna": {"ligada":true');
+assert.equal(find(renderOp(qr), 'CameraView', 'facing', 'back').enableTorch, true);
+
+// Leitura válida: 22b com a parcela lida (P03), DTO e um só GET; as leituras seguintes ficam bloqueadas.
+const ler = find(renderOp(qr), 'CameraView', 'facing', 'back').onBarcodeScanned;
+novas = acao(() => ler({ data: 'campovivo:parcela:P03', type: 'qr' }), '[Operador][22 · Ler QR] Ação "código lido": {"conteudo":"campovivo:parcela:P03","tipo":"qr","resultado":"parcela","parcelaId":"P03"}');
+assert.ok(novas.includes('[Operador][22 · Ler QR] Pedido simulado GET /parcelas/P03?operadorId=joao'));
+assert.ok(novas.some(l => l.startsWith('[Operador] DTO "leituraQr": {"operadorId":"joao","parcelaId":"P03"')));
+assert.equal(ctxOp().ultimosDTOs.leituraQr.parcelaId, 'P03');
+const lido = renderOp(qr);
+assert.equal(find(lido, 'FolhaInferior', 'titulo', 'Parcela detetada').titulo, 'Parcela detetada');
+assert.equal(find(lido, 'CameraView', 'facing', 'back').onBarcodeScanned, undefined);
+assert.equal(JSON.stringify(nodes(lido, n => n.type?.name === 'CartaoTarefa').map(n => n.props.tarefa.id)), '["o2"]');
+const antesRepeticao = linhas.length;
+ler({ data: 'campovivo:parcela:P01', type: 'qr' });
+assert.equal(linhas.length, antesRepeticao, 'Leituras repetidas são ignoradas');
+assert.equal(ctxOp().ultimosDTOs.leituraQr.parcelaId, 'P03');
+
+// Leitura inválida: 22c; "Tentar novamente" volta a ler.
+acao(() => find(renderOp(qr), 'Button', 'label', 'Ler outro código').onPress(), '[Operador][22 · Ler QR] Ação "Ler outro código"');
+const lerOutro = find(renderOp(qr), 'CameraView', 'facing', 'back').onBarcodeScanned;
+acao(() => lerOutro({ data: 'https://exemplo.pt', type: 'qr' }), '[Operador][22 · Ler QR] Ação "código lido": {"conteudo":"https://exemplo.pt","tipo":"qr","resultado":"não reconhecido"}');
+assert.equal(find(renderOp(qr), 'FolhaInferior', 'titulo', 'Código não reconhecido').titulo, 'Código não reconhecido');
+assert.equal(ctxOp().ultimosDTOs.leituraQr.parcelaId, 'P03');
+acao(() => find(renderOp(qr), 'Button', 'label', 'Tentar novamente').onPress(), '[Operador][22 · Ler QR] Ação "Tentar novamente"');
+assert.equal(typeof find(renderOp(qr), 'CameraView', 'facing', 'back').onBarcodeScanned, 'function');
+
+// Pré-visualização 22b: P01 do Figma, sem leitura.
 const qrLido = component(LerCodigoQrScreen, { estado: 'lido' });
 renderOp(qrLido);
+assert.equal(JSON.stringify(nodes(renderOp(qrLido), n => n.type?.name === 'CartaoTarefa').map(n => n.props.tarefa.id)), '["o1"]');
 acao(() => find(renderOp(qrLido), 'Button', 'label', 'Ler outro código').onPress(), '[Operador][22 · Ler QR] Ação "Ler outro código"');
 assert.equal(count(renderOp(qrLido), 'FolhaInferior'), 0);
+
+// Permissão por pedir, recusada e recusada de forma definitiva.
+camara.permissao = { granted: false, canAskAgain: true, status: 'undetermined' };
+camara.resposta = { granted: false, canAskAgain: false, status: 'denied' };
+const qrSem = component(LerCodigoQrScreen);
+renderOp(qrSem);
+assert.equal(count(renderOp(qrSem), 'DialogoPermissao'), 1, 'O diálogo 22a abre quando a permissão ainda não foi pedida');
+acao(() => find(renderOp(qrSem), 'DialogoPermissao', 'permitir', 'Permitir').onRecusar(), '[Operador][22 · Ler QR] Ação "Não permitir câmara"');
+assert.ok(find(renderOp(qrSem), 'Notice', 'tone', 'danger').children.startsWith('Sem acesso à câmara'));
+assert.equal(count(renderOp(qrSem), 'CameraView'), 0);
+acao(() => { promessa = find(renderOp(qrSem), 'Button', 'label', 'Permitir acesso à câmara').onPress(); }, '[Operador][22 · Ler QR] Ação "Permitir câmara"');
+await promessa;
+assert.ok(find(renderOp(qrSem), 'Notice', 'tone', 'danger').children.includes('definitiva'));
+assert.ok(linhas.includes('[Operador][22 · Ler QR] Ação "permissão da câmara": {"estado":"denied","podePedirDeNovo":false}'));
+acao(() => find(renderOp(qrSem), 'Button', 'label', 'Abrir definições').onPress(), '[Operador][22 · Ler QR] Ação "Abrir definições"');
+camara.permissao = { granted: true, canAskAgain: true, status: 'granted' };
 
 // Fechar um ecrã executa a limpeza do efeito e regista o fecho.
 const antesFecho = linhas.length;
@@ -287,3 +358,5 @@ for (const [root, Prov, name, title, props] of [
   assert.ok(html.includes(title), `O ecrã ${name} deve renderizar "${title}".`);
 }
 console.log('Operador e Administrador: as composições renderizaram com React e React Native Web.');
+}
+main().catch(erro => { console.error(erro); process.exit(1); });
