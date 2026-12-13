@@ -52,10 +52,7 @@ import { ObservacaoScreen } from './src/operador/screens/ObservacaoScreen';
 import { ResultadoTarefaScreen } from './src/operador/screens/ResultadoTarefaScreen';
 import { PerfilOperadorScreen } from './src/operador/screens/PerfilOperadorScreen';
 import { AlertasOperadorScreen } from './src/operador/screens/AlertasOperadorScreen';
-import { EmpresasScreen } from './src/administrador/screens/EmpresasScreen';
-import { CamposAdminScreen } from './src/administrador/screens/CamposAdminScreen';
-import { UtilizadoresScreen } from './src/administrador/screens/UtilizadoresScreen';
-import { PerfilAdministradorScreen } from './src/administrador/screens/PerfilAdministradorScreen';
+import { AdministradorNavegacao } from './src/administrador/navegacao/AdministradorNavegacao';
 
 const fonts = {
   InterRegular: Inter_400Regular,
@@ -64,10 +61,10 @@ const fonts = {
   InterBold: Inter_700Bold,
 };
 
-type Perfil = 'previas';
+type Perfil = 'previas' | 'administrador';
 
 // Perfil aberto pela app. 'previas' mostra o ecrã descomentado em <Previas />.
-const perfil = 'previas' as Perfil;
+const perfil = 'administrador' as Perfil;
 
 // Pré-visualizações dos fluxos ainda sem navegação.
 function Previas() {
@@ -183,14 +180,7 @@ function Previas() {
     {/* <AlertasOperadorScreen /> */}
 
     {/* Administrador */}
-    {/* Administrador · 26 · Empresas */}
-    {/* <EmpresasScreen /> */}
-    {/* Administrador · 28 · Campos e detalhe */}
-    {/* <CamposAdminScreen /> */}
-    {/* Administrador · 27 · Utilizadores */}
-    {/* <UtilizadoresScreen /> */}
-    {/* Administrador · 29 · Perfil */}
-    {/* <PerfilAdministradorScreen /> */}
+    {/* Navegação real: perfil = 'administrador'. */}
     {/* Fim das prévias */}
   </>;
 }
@@ -222,6 +212,7 @@ export default function App() {
                   <AdministradorProvider>
                   <NavigationContainer>
                     {perfil === 'previas' && <Previas />}
+                    {perfil === 'administrador' && <AdministradorNavegacao />}
                   </NavigationContainer>
                   </AdministradorProvider>
                   </OperadorProvider>

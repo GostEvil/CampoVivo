@@ -1,3 +1,4 @@
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { BarraNavegacao } from '../../agricultor/components/NavegacaoInferior';
 import type { IconName } from '../../agricultor/assets/icons';
 
@@ -7,5 +8,7 @@ const abas: readonly { label: AbaAdministrador; icon: IconName }[] = [
   { label: 'Campos', icon: 'sprout' }, { label: 'Perfil', icon: 'person' },
 ];
 export function NavegacaoAdministrador({ ativa }: { ativa: AbaAdministrador }) {
-  return <BarraNavegacao abas={abas} ativa={ativa} />;
+  // As rotas do Tab Navigator têm o mesmo nome que as abas.
+  const navigation = useNavigation<NavigationProp<Record<AbaAdministrador, undefined>>>();
+  return <BarraNavegacao abas={abas} ativa={ativa} onSelecionar={aba => navigation.navigate(aba)} />;
 }
