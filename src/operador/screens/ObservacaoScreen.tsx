@@ -21,7 +21,9 @@ import { condicoesSolo, estadosCrescimento, estadosSaude } from '../constants/op
 import { rotasOperador } from '../constants/rotas';
 import { useOperador } from '../hooks/useOperador';
 import { usePedidos } from '../hooks/usePedidos';
+import type { EcraOperadorProps } from '../navegacao/tipos';
 import type { ObservacaoFormulario } from '../types/ObservacaoFormulario';
+import { semLigacao } from '../utils/semLigacao';
 import { validarObservacao } from '../validators/validarObservacao';
 
 type Seletor = 'estadoCrescimento' | 'estadoSaude' | 'condicaoSolo';
@@ -33,10 +35,12 @@ const seletores = {
 
 const limiteFotografias = 3;
 
-// Formulário "Concluir e observar" (Figma 24), apresentado como modal.
-// Começa vazio; <ObservacaoScreen demonstrarPreenchido /> mostra o estado preenchido do Figma.
-export function ObservacaoScreen({ anexarAberto = false, demonstrarPreenchido = false }: { anexarAberto?: boolean; demonstrarPreenchido?: boolean }) {
-  const tarefa = tarefasOperador[0];
+type Props = EcraOperadorProps<'Observacao'> & { anexarAberto?: boolean; demonstrarPreenchido?: boolean };
+
+// Formulário "Concluir e observar" (Figma 24), apresentado como modal (Fechar faz goBack no OperadorScreen).
+// Começa vazio; demonstrarPreenchido mostra o estado preenchido do Figma.
+export function ObservacaoScreen({ navigation, route, anexarAberto = false, demonstrarPreenchido = false }: Props) {
+  const tarefa = tarefasOperador.find(t => t.id === route.params.tarefaId) ?? tarefasOperador[0];
   const { registrarDTO } = useOperador();
   const pedido = usePedidos(ecrasOperador.observacao);
   const [form, setForm] = useState<ObservacaoFormulario>(() => ({ ...(demonstrarPreenchido ? observacaoDemonstracao : observacaoVazia) }));
@@ -63,6 +67,8 @@ export function ObservacaoScreen({ anexarAberto = false, demonstrarPreenchido = 
       dataColheita: dataParaISO(form.dataColheita) ?? null, observacoes: form.observacoes.trim(), fotografias,
     });
     pedido({ metodo: 'POST', rota: rotasOperador.observacoes(tarefa.id), corpo: 'observacaoTarefa' });
+    // replace: depois de guardada, voltar atrás não reabre o formulário.
+    navigation.replace('Resultado', { tarefaId: tarefa.id, offline: semLigacao() });
   }
 
   return <View style={styles.flex}>
