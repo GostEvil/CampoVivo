@@ -12,9 +12,12 @@ import { resultadoConclusao, resultadoOffline } from '../constants/demonstracao'
 import { ecrasOperador } from '../constants/ecras';
 import { rotasOperador } from '../constants/rotas';
 import { usePedidos } from '../hooks/usePedidos';
+import type { EcraOperadorProps } from '../navegacao/tipos';
 
-// Confirmação final da conclusão (Figma 24d) e variante sem ligação (24e). Sem navegação: só a sincronização faz um pedido.
-export function ResultadoTarefaScreen({ offline = false }: { offline?: boolean }) {
+// Confirmação final da conclusão (Figma 24d) e variante sem ligação (24e), escolhida por route.params.offline.
+// Os botões voltam às abas com popTo, retirando do Stack a parcela e o resultado.
+export function ResultadoTarefaScreen({ navigation, route }: EcraOperadorProps<'Resultado'>) {
+  const { offline } = route.params;
   const pedido = usePedidos(offline ? ecrasOperador.resultadoOffline : ecrasOperador.resultado);
 
   function sincronizar() {
@@ -44,10 +47,10 @@ export function ResultadoTarefaScreen({ offline = false }: { offline?: boolean }
       ? <Notice tone="warning" textVariant="caption" icon={<Icon name="bell" size={18} color={laranjaTexto} />}>{resultadoOffline.aviso}</Notice>
       : <Notice tone="success" textVariant="caption" icon={<Icon name="clipboardList" size={18} />}>{resultadoConclusao.proxima}</Notice>}
     <View style={styles.acoes}>
-      <Button label="Voltar às minhas tarefas" icon={<Icon name="clipboardList" color={colors.surface} />} onPress={() => {}} />
+      <Button label="Voltar às minhas tarefas" icon={<Icon name="clipboardList" color={colors.surface} />} onPress={() => navigation.popTo('Abas', { screen: 'Tarefas' })} />
       {offline
         ? <Button label="Tentar sincronizar agora" variant="outline" icon={<Icon name="refresh" />} onPress={sincronizar} />
-        : <Button label="Ler próximo código QR" variant="outline" icon={<Icon name="scan" />} onPress={() => {}} />}
+        : <Button label="Ler próximo código QR" variant="outline" icon={<Icon name="scan" />} onPress={() => navigation.popTo('Abas', { screen: 'Ler QR' })} />}
     </View>
   </OperadorScreen>;
 }
