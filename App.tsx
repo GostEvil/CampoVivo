@@ -42,16 +42,9 @@ import { EstatisticasParcelaScreen } from './src/agricultor/parcelas/screens/Est
 import { HistoricoParcelaScreen } from './src/agricultor/parcelas/screens/HistoricoParcelaScreen';
 import { TiposCultivoScreen } from './src/agricultor/parcelas/screens/TiposCultivoScreen';
 import { EditarPlantacaoScreen } from './src/agricultor/parcelas/screens/EditarPlantacaoScreen';
-import { MinhasTarefasScreen } from './src/operador/screens/MinhasTarefasScreen';
-import { LerCodigoQrScreen } from './src/operador/screens/LerCodigoQrScreen';
-import { ParcelaTarefaScreen } from './src/operador/screens/ParcelaTarefaScreen';
 import { OperadorProvider } from './src/operador/context/OperadorContext';
+import { OperadorNavegacao } from './src/operador/navegacao/OperadorNavegacao';
 import { AdministradorProvider } from './src/administrador/context/AdministradorContext';
-import { ConcluirTarefaScreen } from './src/operador/screens/ConcluirTarefaScreen';
-import { ObservacaoScreen } from './src/operador/screens/ObservacaoScreen';
-import { ResultadoTarefaScreen } from './src/operador/screens/ResultadoTarefaScreen';
-import { PerfilOperadorScreen } from './src/operador/screens/PerfilOperadorScreen';
-import { AlertasOperadorScreen } from './src/operador/screens/AlertasOperadorScreen';
 import { EmpresasScreen } from './src/administrador/screens/EmpresasScreen';
 import { CamposAdminScreen } from './src/administrador/screens/CamposAdminScreen';
 import { UtilizadoresScreen } from './src/administrador/screens/UtilizadoresScreen';
@@ -64,10 +57,10 @@ const fonts = {
   InterBold: Inter_700Bold,
 };
 
-type Perfil = 'previas';
+type Perfil = 'previas' | 'operador';
 
 // Perfil aberto pela app. 'previas' mostra o ecrã descomentado em <Previas />.
-const perfil = 'previas' as Perfil;
+const perfil = 'operador' as Perfil;
 
 // Pré-visualizações dos fluxos ainda sem navegação.
 function Previas() {
@@ -147,40 +140,7 @@ function Previas() {
     <PerfilScreen />
 
     {/* Operador */}
-    {/* Operador · 21 · As minhas tarefas */}
-    {/* <MinhasTarefasScreen /> */}
-    {/* Operador · 21b · Notificação push (nova tarefa) */}
-    {/* <MinhasTarefasScreen push /> */}
-    {/* Operador · 21c · Sem tarefas (vazio) */}
-    {/* <MinhasTarefasScreen vazio /> */}
-    {/* Operador · 22 · Ler código QR */}
-    {/* <LerCodigoQrScreen /> */}
-    {/* Operador · 22a · Permissão da câmara */}
-    {/* <LerCodigoQrScreen estado="permissao" /> */}
-    {/* Operador · 22b · QR lido (parcela detetada) */}
-    {/* <LerCodigoQrScreen estado="lido" /> */}
-    {/* Operador · 22c · QR não reconhecido */}
-    {/* <LerCodigoQrScreen estado="naoReconhecido" /> */}
-    {/* Operador · 23 · P01 · Parcela e tarefa */}
-    {/* <ParcelaTarefaScreen /> */}
-    {/* Operador · 24b · Concluir tarefa (folha) */}
-    {/* <ConcluirTarefaScreen /> */}
-    {/* Operador · 24b · Estado preenchido do Figma */}
-    {/* <ConcluirTarefaScreen demonstrarPreenchido /> */}
-    {/* Operador · 24 · Concluir e observar (modal) */}
-    {/* <ObservacaoScreen /> */}
-    {/* Operador · 24 · Estado preenchido do Figma */}
-    {/* <ObservacaoScreen demonstrarPreenchido /> */}
-    {/* Operador · 24c · Anexar fotografia */}
-    {/* <ObservacaoScreen anexarAberto /> */}
-    {/* Operador · 24d · Tarefa concluída */}
-    {/* <ResultadoTarefaScreen /> */}
-    {/* Operador · 24e · Guardado sem ligação */}
-    {/* <ResultadoTarefaScreen offline /> */}
-    {/* Operador · 25 · O meu perfil */}
-    {/* <PerfilOperadorScreen /> */}
-    {/* Operador · 25b · Alertas */}
-    {/* <AlertasOperadorScreen /> */}
+    {/* Navegação real: perfil = 'operador'. */}
 
     {/* Administrador */}
     {/* Administrador · 26 · Empresas */}
@@ -222,6 +182,7 @@ export default function App() {
                   <AdministradorProvider>
                   <NavigationContainer>
                     {perfil === 'previas' && <Previas />}
+                    {perfil === 'operador' && <OperadorNavegacao />}
                   </NavigationContainer>
                   </AdministradorProvider>
                   </OperadorProvider>
