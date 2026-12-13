@@ -14,18 +14,25 @@ import { ecrasOperador } from '../constants/ecras';
 import { rotasOperador } from '../constants/rotas';
 import { useOperador } from '../hooks/useOperador';
 import { usePedidos } from '../hooks/usePedidos';
+import type { AbaOperadorProps } from '../navegacao/tipos';
 
 function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
   return <View style={styles.dado}><AppText variant="action">{rotulo}</AppText><AppText>{valor}</AppText></View>;
 }
 
-export function PerfilOperadorScreen() {
+export function PerfilOperadorScreen({ navigation }: AbaOperadorProps<'Perfil'>) {
   usePedidos(ecrasOperador.perfil, rotasOperador.perfil);
   const { notificacoes } = useOperador();
   const porLer = notificacoes.filter(n => !n.lida);
   const resumoNotificacoes = porLer.length === 0
     ? 'Sem notificações por ler'
     : `${porLer.length} ${porLer.length === 1 ? 'nova' : 'novas'}: ${porLer[0].titulo}`;
+
+  // Sem autenticação nesta Sprint: terminar sessão repõe o Stack do perfil no ecrã inicial.
+  // reset() tem de ir ao Stack pai; nas abas só reporia o Tab Navigator.
+  function terminarSessao() {
+    navigation.getParent()?.reset({ index: 0, routes: [{ name: 'Abas' }] });
+  }
 
   return <OperadorScreen title="O meu perfil" subtitle="Conta de operador" aba="Perfil">
     <PessoaCard nome={operador.nome} iniciais={operador.iniciais} detalhe={`Operador · ${empresa.nome}`} onPress={() => {}} />
@@ -45,7 +52,7 @@ export function PerfilOperadorScreen() {
       <View style={styles.separador}><OpcaoConta title="Alterar palavra-passe" icon="lock" /></View>
     </Card>
     <Notice tone="success" textVariant="caption" icon={<Icon name="info" size={18} />}>Este perfil permite consultar os seus dados, tarefas e parcelas associadas. A gestão da empresa cabe ao agricultor.</Notice>
-    <Button label="Terminar sessão" variant="outline" icon={<Icon name="logout" />} onPress={() => {}} />
+    <Button label="Terminar sessão" variant="outline" icon={<Icon name="logout" />} onPress={terminarSessao} />
     <AppText variant="caption" color={colors.secondary}>{versaoApp}</AppText>
   </OperadorScreen>;
 }
