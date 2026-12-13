@@ -123,6 +123,9 @@ function find(tree, name, prop, value) {
   assert.ok(node, `Componente esperado: ${name} ${prop}=${value}`);
   return node.props;
 }
+// Verifica a última ação de navegação registada.
+// JSON porque os objetos vêm do contexto vm (outro protótipo).
+function navegou(...esperada) { assert.equal(JSON.stringify(navegacoes.at(-1)), JSON.stringify(esperada)); }
 function count(tree, name) { return nodes(tree, n => n.type?.name === name).length; }
 // A consola só pode receber DTOs e pedidos simulados: cada passo indica as linhas exatas esperadas
 // (por prefixo). Sem argumentos, o passo não pode escrever nada.
@@ -151,6 +154,14 @@ esperar(() => renderOp(tarefas), '[Operador][21 · As minhas tarefas] Pedido sim
 assert.ok(find(renderOp(tarefas), 'Notice', 'tone', 'info').children.join('').includes('2 notificações por ler'));
 esperar(() => find(renderOp(tarefas), 'Filtros', 'label', 'Estado das tarefas').onChange('emCurso'));
 esperar(() => { renderOp(tarefas); renderOp(tarefas); });
+esperar(() => nodes(renderOp(tarefas), n => n.props.accessibilityRole === 'button' && n.props.onPress)[0].props.onPress());
+navegou('navigate', 'ParcelaTarefa', { parcelaId: 'P01' });
+esperar(() => find(renderOp(tarefas), 'Filtros', 'label', 'Estado das tarefas').onChange('pendente'));
+const cartao = nodes(renderOp(tarefas), n => n.type?.name === 'CartaoTarefa')[0].props;
+cartao.onPress();
+navegou('navigate', 'ParcelaTarefa', { parcelaId: cartao.tarefa.parcelaId });
+botao(ecraOp('MinhasTarefasScreen', { vazio: true }), 'Ler código QR de uma parcela').onPress();
+navegou('navigate', 'Ler QR');
 
 const alertas = ecraOp('AlertasOperadorScreen');
 esperar(() => renderOp(alertas), '[Operador][25b · Alertas] Pedido simulado GET /operadores/joao/notificacoes');
@@ -166,6 +177,7 @@ const perfilOp = ecraOp('PerfilOperadorScreen');
 esperar(() => renderOp(perfilOp), '[Operador][25 · O meu perfil] Pedido simulado GET /utilizador/me');
 assert.equal(find(renderOp(perfilOp), 'OpcaoConta', 'title', 'Notificações').subtitle, 'Sem notificações por ler');
 esperar(() => botao(perfilOp, 'Terminar sessão').onPress());
+navegou('reset do pai', { index: 0, routes: [{ name: 'Abas' }] });
 
 const obs = ecraOp('ObservacaoScreen');
 esperar(() => renderOp(obs));
@@ -190,6 +202,7 @@ texto(obs, 'Data de colheita (opcional)').onChangeText('29/02/2028');
 esperar(() => botao(obs, 'Confirmar conclusão e observação').onPress(),
   '[Operador] DTO "observacaoTarefa": {"tarefaId":"o1","confirmouConclusao":true,"estadoCrescimento":"Floração","estadoSaude":"Saudável","condicaoSolo":"Seco","dataColheita":"2028-02-29","observacoes":"Solo húmido.","fotografias":0}',
   '[Operador][24 · Concluir e observar] Pedido simulado POST /tarefas/o1/observacoes · corpo: DTO "observacaoTarefa"');
+navegou('replace', 'Resultado', { tarefaId: 'o1', offline: false });
 texto(obs, 'Data de colheita (opcional)').onChangeText('');
 botao(obs, 'Confirmar conclusão e observação').onPress();
 assert.equal(ctxOp().ultimosDTOs.observacaoTarefa.dataColheita, null);
@@ -200,12 +213,26 @@ const caixa = screen => find(renderOp(screen), 'CaixaConfirmacao', 'label', 'Con
 esperar(() => renderOp(concluir));
 assert.equal(caixa(concluir).marcada, false);
 assert.equal(texto(concluir, 'Observação rápida (opcional)').value, '');
+const antesInvalida = navegacoes.length;
 esperar(() => botao(concluir, 'Concluir tarefa').onPress());
 assert.equal(ctxOp().ultimosDTOs.conclusaoTarefa, undefined);
+assert.equal(navegacoes.length, antesInvalida, 'Uma conclusão inválida não sai da folha');
 esperar(() => { caixa(concluir).onChange(true); texto(concluir, 'Observação rápida (opcional)').onChangeText(' Feito '); });
 esperar(() => botao(concluir, 'Concluir tarefa').onPress(),
   '[Operador] DTO "conclusaoTarefa": {"tarefaId":"o1","confirmouConclusao":true,"observacaoRapida":"Feito"}',
   '[Operador][24b · Concluir tarefa] Pedido simulado PATCH /tarefas/o1 · corpo: DTO "conclusaoTarefa"');
+navegou('replace', 'Resultado', { tarefaId: 'o1', offline: false });
+botao(concluir, 'Registar observação completa').onPress();
+navegou('replace', 'Observacao', { tarefaId: 'o1' });
+find(renderOp(concluir), 'FolhaInferior', 'titulo', 'Concluir tarefa').onFechar();
+navegou('goBack');
+
+const parcela = ecraOp('ParcelaTarefaScreen');
+esperar(() => renderOp(parcela), '[Operador][23 · Parcela e tarefa] Pedido simulado GET /parcelas/P01?operadorId=joao');
+esperar(() => botao(parcela, 'Concluir tarefa').onPress());
+navegou('navigate', 'ConcluirTarefa', { tarefaId: 'o1' });
+botao(parcela, 'Registar observação').onPress();
+navegou('navigate', 'Observacao', { tarefaId: 'o1' });
 assert.equal(caixa(ecraOp('ConcluirTarefaScreen', { demonstrarPreenchido: true })).marcada, true);
 
 // 22a com permissão já concedida: Permitir fecha o diálogo e a câmara fica ativa.
@@ -230,6 +257,8 @@ esperar(() => lerQr({ data: 'campovivo:parcela:P03', type: 'qr' }),
   '[Operador] DTO "leituraQr": {"operadorId":"joao","parcelaId":"P03","conteudo":"campovivo:parcela:P03"}',
   '[Operador][22 · Ler QR] Pedido simulado GET /parcelas/P03?operadorId=joao');
 const lido = renderOp(qr);
+esperar(() => botao(qr, 'Ver parcela e tarefa').onPress());
+navegou('navigate', 'ParcelaTarefa', { parcelaId: 'P03' });
 assert.equal(find(lido, 'FolhaInferior', 'titulo', 'Parcela detetada').titulo, 'Parcela detetada');
 assert.equal(camera().onBarcodeScanned, undefined);
 assert.equal(JSON.stringify(nodes(lido, n => n.type?.name === 'CartaoTarefa').map(n => n.props.tarefa.id)), '["o2"]');
@@ -292,7 +321,12 @@ const resultado = ecraOp('ResultadoTarefaScreen', { offline: true });
 esperar(() => renderOp(resultado));
 esperar(() => botao(resultado, 'Tentar sincronizar agora').onPress(),
   '[Operador][24e · Guardado sem ligação] Pedido simulado POST /operadores/joao/sincronizacao');
+botao(resultado, 'Voltar às minhas tarefas').onPress();
+navegou('popTo', 'Abas', { screen: 'Tarefas' });
+botao(ecraOp('ResultadoTarefaScreen'), 'Ler próximo código QR').onPress();
+navegou('popTo', 'Abas', { screen: 'Ler QR' });
 console.log('Operador: a consola recebe apenas DTOs e pedidos simulados; contadores derivam do Context.');
+console.log('Operador: botões e cartões navegam para as rotas certas, com IDs em route.params.');
 
 // ---------- Administrador ----------
 const adminRoot = path.join(__dirname, '../src/administrador');
