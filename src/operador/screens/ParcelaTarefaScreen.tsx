@@ -13,10 +13,11 @@ import { agricultora, empresa, operador, parcelasOperador, tarefasOperador } fro
 import { ecrasOperador } from '../constants/ecras';
 import { rotasOperador } from '../constants/rotas';
 import { usePedidos } from '../hooks/usePedidos';
-import type { ParcelaId } from '../types/DadosOperador';
+import type { EcraOperadorProps } from '../navegacao/tipos';
 import { rotaComQuery } from '../../utils/registarPedidoNaConsola';
 
-export function ParcelaTarefaScreen({ parcelaId = 'P01' }: { parcelaId?: ParcelaId }) {
+export function ParcelaTarefaScreen({ navigation, route }: EcraOperadorProps<'ParcelaTarefa'>) {
+  const { parcelaId } = route.params;
   usePedidos(ecrasOperador.parcelaTarefa, rotaComQuery({ rota: rotasOperador.parcela(parcelaId), query: { operadorId: operador.id } }));
   const parcela = parcelasOperador.find(p => p.id === parcelaId) ?? parcelasOperador[0];
   const tarefa = tarefasOperador.find(t => t.parcelaId === parcela.id && t.estado !== 'concluida');
@@ -48,8 +49,8 @@ export function ParcelaTarefaScreen({ parcelaId = 'P01' }: { parcelaId?: Parcela
         <AppText>{tarefa.descricao}</AppText>
         <AppText variant="caption" color={colors.secondary}>Prazo: {tarefa.prazoCompleto ?? tarefa.prazo} · Prioridade {tarefa.prioridade}</AppText>
       </Card>}
-      <Button label="Concluir tarefa" icon={<Icon name="circleCheck" color={colors.surface} />} onPress={() => {}} />
-      <Button label="Registar observação" variant="outline" icon={<Icon name="notePen" />} onPress={() => {}} />
+      <Button label="Concluir tarefa" icon={<Icon name="circleCheck" color={colors.surface} />} onPress={() => navigation.navigate('ConcluirTarefa', { tarefaId: tarefa.id })} />
+      <Button label="Registar observação" variant="outline" icon={<Icon name="notePen" />} onPress={() => navigation.navigate('Observacao', { tarefaId: tarefa.id })} />
     </> : <AppText color={colors.secondary}>Não tem tarefas por concluir nesta parcela.</AppText>}
   </OperadorScreen>;
 }
