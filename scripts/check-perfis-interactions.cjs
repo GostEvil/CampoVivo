@@ -59,6 +59,24 @@ const cameraRuntime = {
   CameraView: function CameraView() { return null; },
   useCameraPermissions: () => [camara.permissao, async () => { camara.permissao = camara.resposta; return camara.resposta; }],
 };
+// React Navigation simulado: os ecrãs recebem navigation/route como props (e via useNavigation)
+// e cada chamada fica registada em navegacoes, para verificar o destino sem um navegador real.
+const navegacoes = [];
+const acaoNavegacao = nome => (...args) => { navegacoes.push([nome, ...args]); };
+const navigation = {
+  navigate: acaoNavegacao('navigate'), push: acaoNavegacao('push'), replace: acaoNavegacao('replace'),
+  goBack: acaoNavegacao('goBack'), popTo: acaoNavegacao('popTo'), popToTop: acaoNavegacao('popToTop'), reset: acaoNavegacao('reset'),
+  addListener: () => () => {}, getParent: () => ({ reset: acaoNavegacao('reset do pai') }),
+};
+const navigationRuntime = { useNavigation: () => navigation, useIsFocused: () => true };
+// Parâmetros de rota por omissão de cada ecrã (os mesmos dados das pré-visualizações do Figma).
+const paramsPadrao = {
+  ParcelaTarefaScreen: { parcelaId: 'P01' }, ConcluirTarefaScreen: { tarefaId: 'o1' },
+  ObservacaoScreen: { tarefaId: 'o1' }, ResultadoTarefaScreen: { tarefaId: 'o1', offline: false },
+};
+const propsNavegacao = (nome, props = {}) => ({
+  navigation, route: { name: nome, params: { ...paramsPadrao[nome], ...(props.offline !== undefined && { offline: props.offline }) } }, ...props,
+});
 const consola = { log: (...args) => linhas.push(args.map(a => typeof a === 'string' ? a : JSON.stringify(a)).join(' ')) };
 const cache = new Map();
 function load(filename) {
@@ -77,6 +95,7 @@ function load(filename) {
       if (name === 'react-native-safe-area-context') return safeAreaRuntime;
       if (name === 'react-native-svg') return svgRuntime;
       if (name === 'expo-camera') return cameraRuntime;
+      if (name === '@react-navigation/native') return navigationRuntime;
       if (/\.(png|jpe?g)$/.test(name)) return { uri: `file://${name}` };
       if (!name.startsWith('.')) return require(name);
       const resolved = path.resolve(path.dirname(filename), name);
@@ -123,7 +142,7 @@ const providerOp = component(OperadorProvider, { children: null });
 const ctxOp = () => { const v = providerOp.render().props.value; contexts.set(OperadorContext, v); return v; };
 const renderOp = screen => { ctxOp(); return screen.render(); };
 ctxOp();
-const ecraOp = (nome, props) => component(load(path.join(operadorRoot, `screens/${nome}.tsx`))[nome], props);
+const ecraOp = (nome, props) => component(load(path.join(operadorRoot, `screens/${nome}.tsx`))[nome], propsNavegacao(nome, props));
 const botao = (screen, label) => find(renderOp(screen), 'Button', 'label', label);
 const texto = (screen, label) => find(renderOp(screen), 'TextField', 'label', label);
 
@@ -282,7 +301,7 @@ const providerAd = component(AdministradorProvider, { children: null });
 const ctxAd = () => { const v = providerAd.render().props.value; contexts.set(AdministradorContext, v); return v; };
 const renderAd = screen => { ctxAd(); return screen.render(); };
 ctxAd();
-const ecraAd = nome => component(load(path.join(adminRoot, `screens/${nome}.tsx`))[nome]);
+const ecraAd = nome => component(load(path.join(adminRoot, `screens/${nome}.tsx`))[nome], propsNavegacao(nome));
 
 const empresas = ecraAd('EmpresasScreen');
 esperar(() => renderAd(empresas), '[Administrador][26 · Empresas] Pedido simulado GET /admin/empresas');
@@ -348,7 +367,7 @@ for (const [root, Prov, name, title, props] of [
   [adminRoot, ProvAd, 'CamposAdminScreen', 'Campos e detalhe'], [adminRoot, ProvAd, 'PerfilAdministradorScreen', 'Rita Santos'],
 ]) {
   const Screen = load(path.join(root, `screens/${name}.tsx`))[name];
-  const html = renderToStaticMarkup(React.createElement(Prov, null, React.createElement(Screen, props)));
+  const html = renderToStaticMarkup(React.createElement(Prov, null, React.createElement(Screen, propsNavegacao(name, props))));
   assert.ok(html.includes(title), `O ecrã ${name} deve renderizar "${title}".`);
 }
 console.log('Operador e Administrador: as composições renderizaram com React e React Native Web.');
