@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useIsFocused } from '@react-navigation/native';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
@@ -20,6 +21,7 @@ import { ecrasOperador } from '../constants/ecras';
 import { rotasOperador } from '../constants/rotas';
 import { useOperador } from '../hooks/useOperador';
 import { usePedidos } from '../hooks/usePedidos';
+import type { AbaOperadorProps } from '../navegacao/tipos';
 import type { ParcelaId } from '../types/DadosOperador';
 import { acessoCamera, lerCodigoManual, lerCodigoParcela } from '../validators/lerCodigoParcela';
 
@@ -38,7 +40,9 @@ function Acao({ icon, label, ativa = false, onPress }: { icon: IconName; label: 
 }
 
 // A prop estado só define o estado inicial (pré-visualizações do App.tsx); as mudanças seguintes são locais ao ecrã.
-export function LerCodigoQrScreen({ estado: estadoInicial = 'procurar' }: { estado?: EstadoLeitorQr }) {
+type Props = AbaOperadorProps<'Ler QR'> & { estado?: EstadoLeitorQr };
+
+export function LerCodigoQrScreen({ navigation, estado: estadoInicial = 'procurar' }: Props) {
   const pedido = usePedidos(ecrasOperador.lerQr);
   const { registrarDTO } = useOperador();
   const [permissao, pedirPermissao] = useCameraPermissions();
@@ -50,12 +54,26 @@ export function LerCodigoQrScreen({ estado: estadoInicial = 'procurar' }: { esta
   const [erroCodigo, setErroCodigo] = useState<string>();
   // O leitor dispara várias vezes por segundo: a ref bloqueia logo a segunda leitura, antes da nova renderização.
   const leituraBloqueada = useRef(estadoInicial !== 'procurar' && estadoInicial !== 'permissao');
+  // A aba continua montada por baixo do ecrã 23: a câmara só lê com o ecrã visível.
+  const focado = useIsFocused();
+  const estadoAtual = useRef(estado);
+  estadoAtual.current = estado;
+
+  // Ao voltar a este ecrã (do 23 ou de outra aba), fecha a folha e volta a procurar.
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      if (estadoAtual.current === 'procurar' || estadoAtual.current === 'permissao') return;
+      leituraBloqueada.current = false;
+      setEstado('procurar');
+    });
+    return unsubscribe;
+  }, [navigation]);
 
   const acesso = acessoCamera(permissao, recusadaNoDialogo);
   const procurar = estado === 'procurar' || estado === 'permissao';
   // 22a: o diálogo abre na pré-visualização "permissao" ou quando a permissão ainda não foi pedida.
   const mostrarDialogo = !recusadaNoDialogo && acesso !== 'definitiva' && (estado === 'permissao' || (acesso === 'porPedir' && procurar));
-  const cameraAtiva = acesso === 'concedida' && !mostrarDialogo;
+  const cameraAtiva = acesso === 'concedida' && !mostrarDialogo && focado;
   const mostrarBase = procurar || estado === 'naoReconhecido';
   const parcela = parcelasOperador.find(p => p.id === parcelaLidaId) ?? parcelasOperador[0];
   const tarefas = tarefasOperador.filter(t => t.parcelaId === parcela.id && t.estado === 'pendente');
@@ -109,6 +127,9 @@ export function LerCodigoQrScreen({ estado: estadoInicial = 'procurar' }: { esta
     }
     abrirParcela(parcelaId, codigo.trim());
   }
+  function verParcela() {
+    navigation.navigate('ParcelaTarefa', { parcelaId: parcela.id });
+  }
   function lerNovamente() {
     leituraBloqueada.current = false;
     setEstado('procurar');
@@ -154,8 +175,8 @@ export function LerCodigoQrScreen({ estado: estadoInicial = 'procurar' }: { esta
         <AppText variant="caption" color={colors.secondary}>{parcela.campo} · {parcela.area} · {parcela.resumo}</AppText>
       </Card>
       <AppText variant="action">{tarefas.length === 0 ? 'Sem tarefas pendentes atribuídas a si nesta parcela' : `${tarefas.length === 1 ? '1 tarefa atribuída' : `${tarefas.length} tarefas atribuídas`} a si nesta parcela`}</AppText>
-      {tarefas.slice(0, 1).map(t => <CartaoTarefa key={t.id} tarefa={t} operador={operador.nome} onPress={() => {}} />)}
-      <Button label="Ver parcela e tarefa" icon={<Icon name="arrowRight" color={colors.surface} />} onPress={() => {}} />
+      {tarefas.slice(0, 1).map(t => <CartaoTarefa key={t.id} tarefa={t} operador={operador.nome} onPress={verParcela} />)}
+      <Button label="Ver parcela e tarefa" icon={<Icon name="arrowRight" color={colors.surface} />} onPress={verParcela} />
       <Button label="Ler outro código" variant="outline" icon={<Icon name="scan" />} onPress={lerNovamente} />
     </FolhaInferior>}
     {estado === 'naoReconhecido' && <FolhaInferior titulo="Código não reconhecido" onFechar={lerNovamente}>
