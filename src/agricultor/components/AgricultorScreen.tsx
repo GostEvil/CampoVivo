@@ -6,8 +6,9 @@ import { colors, space } from '../../theme';
 import { Icon } from './Icon';
 import { NavegacaoInferior, type AbaAgricultor } from './NavegacaoInferior';
 
-export function AgricultorScreen({ title, subtitle, modal = false, back = false, aba, navegacao, acaoCabecalho, children }: {
-  title?: string; subtitle?: string; modal?: boolean; back?: boolean;
+// onVoltar é opcional: sem navegação (Agricultor) o botão Voltar/Fechar continua sem ação.
+export function AgricultorScreen({ title, subtitle, modal = false, back = false, onVoltar, aba, navegacao, acaoCabecalho, children }: {
+  title?: string; subtitle?: string; modal?: boolean; back?: boolean; onVoltar?: () => void;
   aba?: AbaAgricultor; navegacao?: ReactNode; acaoCabecalho?: ReactNode; children: ReactNode;
 }) {
   return <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.safe}>
@@ -16,7 +17,7 @@ export function AgricultorScreen({ title, subtitle, modal = false, back = false,
       <ScrollView style={styles.flex} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {title ? <SafeAreaView edges={['top']} style={styles.header}>
           {(modal || back) && <View style={styles.headerControls}>
-            <Pressable accessibilityRole="button" accessibilityLabel={modal ? 'Fechar' : 'Voltar'} style={styles.iconButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel={modal ? 'Fechar' : 'Voltar'} onPress={onVoltar} style={styles.iconButton}>
               <Icon name={modal ? 'close' : 'back'} color={colors.surface} />
             </Pressable>
             {modal && <View style={styles.handle} />}

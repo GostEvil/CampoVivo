@@ -1,3 +1,5 @@
+// Recomendado pela biblioteca: importar antes de tudo para evitar falhas em produção.
+import 'react-native-gesture-handler';
 import { useEffect, useState } from 'react';
 import { loadAsync } from 'expo-font';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
@@ -6,6 +8,7 @@ import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { ActivityIndicator, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
 import { ComponentGallery } from './src/ComponentGallery';
 import { colors, space } from './src/theme';
 import { AcessoProvider } from './src/acesso/context/AcessoContext';
@@ -61,6 +64,137 @@ const fonts = {
   InterBold: Inter_700Bold,
 };
 
+type Perfil = 'previas';
+
+// Perfil aberto pela app. 'previas' mostra o ecrã descomentado em <Previas />.
+const perfil = 'previas' as Perfil;
+
+// Pré-visualizações dos fluxos ainda sem navegação.
+function Previas() {
+  return <>
+    {/* Deixe somente uma prévia descomentada entre todos os fluxos. */}
+
+    {/* Acesso e galeria */}
+    {/* <EntrarScreen /> */}
+    {/* <BoasVindasScreen /> */}
+    {/* <EntrarScreen demonstrarErro /> */}
+    {/* <RecuperarSenhaScreen /> */}
+    {/* <EmailEnviadoScreen /> */}
+    {/* <DadosPessoaisScreen /> */}
+    {/* <EmpresaScreen /> */}
+    {/* <ContaCriadaScreen /> */}
+    {/* <ComponentGallery /> */}
+
+    {/* Agricultor · Campos e mapa */}
+    {/* 04 · Os seus campos */}
+    {/* <OsSeusCamposScreen /> */}
+    {/* 04b · Sem campos */}
+    {/* <OsSeusCamposScreen vazio /> */}
+    {/* 05 · Quinta da Veiga */}
+    {/* <DetalheCampoScreen /> */}
+    {/* 05b · Campo guardado */}
+    {/* <DetalheCampoScreen guardado /> */}
+    {/* 06 · Mapa global */}
+    {/* <MapaGlobalScreen /> */}
+    {/* 07 · Editar campo */}
+    {/* <EditarCampoScreen /> */}
+    {/* 07 · Variante de criação */}
+    {/* <EditarCampoScreen previa="criar" /> */}
+    {/* 07a · Adicionar coordenadas */}
+    {/* <EditarCampoScreen previa="coordenadas" /> */}
+    {/* 07b · Eliminar campo */}
+    {/* <EditarCampoScreen previa="eliminar" /> */}
+
+    {/* Agricultor · Parcelas e plantações */}
+    {/* 08 · Parcelas */}
+    {/* <ParcelasScreen /> */}
+    {/* 08b · Parcela eliminada */}
+    {/* <ParcelasScreen eliminada /> */}
+    {/* 09 · P01 · Batatas */}
+    {/* <DetalheParcelaScreen /> */}
+    {/* 09b · P04 · Parcela livre */}
+    {/* <DetalheParcelaScreen previa="livre" /> */}
+    {/* 09c · Eliminar parcela */}
+    {/* <DetalheParcelaScreen previa="eliminar" /> */}
+    {/* 10 · Editar parcela */}
+    {/* <EditarParcelaScreen /> */}
+    {/* 10 · Variante de criação */}
+    {/* <EditarParcelaScreen criar /> */}
+    {/* 10b · Parcela criada */}
+    {/* <ParcelaCriadaScreen /> */}
+    {/* 11 · Código QR */}
+    {/* <CodigoQrScreen /> */}
+    {/* 12 · Estatísticas */}
+    {/* <EstatisticasParcelaScreen /> */}
+    {/* 12b · Histórico */}
+    {/* <HistoricoParcelaScreen /> */}
+    {/* 13 · Tipos de cultivo */}
+    {/* <TiposCultivoScreen /> */}
+    {/* 14 · Editar plantação */}
+    {/* <EditarPlantacaoScreen /> */}
+    {/* 14b · Nova plantação · Parcela ocupada */}
+    {/* <EditarPlantacaoScreen criar /> */}
+
+    {/* Agricultor · Tarefas, equipa e conta */}
+    {/* <TarefasScreen /> */}
+    {/* <CriarTarefaScreen /> */}
+    {/* <CriarTarefaScreen selecionarParcela /> */}
+    {/* <TarefaAtribuidaScreen /> */}
+    {/* <EquipaScreen /> */}
+    {/* <RegistarOperadorScreen /> */}
+    {/* <OperadorRegistadoScreen /> */}
+    {/* <NotificacoesScreen /> */}
+    <PerfilScreen />
+
+    {/* Operador */}
+    {/* Operador · 21 · As minhas tarefas */}
+    {/* <MinhasTarefasScreen /> */}
+    {/* Operador · 21b · Notificação push (nova tarefa) */}
+    {/* <MinhasTarefasScreen push /> */}
+    {/* Operador · 21c · Sem tarefas (vazio) */}
+    {/* <MinhasTarefasScreen vazio /> */}
+    {/* Operador · 22 · Ler código QR */}
+    {/* <LerCodigoQrScreen /> */}
+    {/* Operador · 22a · Permissão da câmara */}
+    {/* <LerCodigoQrScreen estado="permissao" /> */}
+    {/* Operador · 22b · QR lido (parcela detetada) */}
+    {/* <LerCodigoQrScreen estado="lido" /> */}
+    {/* Operador · 22c · QR não reconhecido */}
+    {/* <LerCodigoQrScreen estado="naoReconhecido" /> */}
+    {/* Operador · 23 · P01 · Parcela e tarefa */}
+    {/* <ParcelaTarefaScreen /> */}
+    {/* Operador · 24b · Concluir tarefa (folha) */}
+    {/* <ConcluirTarefaScreen /> */}
+    {/* Operador · 24b · Estado preenchido do Figma */}
+    {/* <ConcluirTarefaScreen demonstrarPreenchido /> */}
+    {/* Operador · 24 · Concluir e observar (modal) */}
+    {/* <ObservacaoScreen /> */}
+    {/* Operador · 24 · Estado preenchido do Figma */}
+    {/* <ObservacaoScreen demonstrarPreenchido /> */}
+    {/* Operador · 24c · Anexar fotografia */}
+    {/* <ObservacaoScreen anexarAberto /> */}
+    {/* Operador · 24d · Tarefa concluída */}
+    {/* <ResultadoTarefaScreen /> */}
+    {/* Operador · 24e · Guardado sem ligação */}
+    {/* <ResultadoTarefaScreen offline /> */}
+    {/* Operador · 25 · O meu perfil */}
+    {/* <PerfilOperadorScreen /> */}
+    {/* Operador · 25b · Alertas */}
+    {/* <AlertasOperadorScreen /> */}
+
+    {/* Administrador */}
+    {/* Administrador · 26 · Empresas */}
+    {/* <EmpresasScreen /> */}
+    {/* Administrador · 28 · Campos e detalhe */}
+    {/* <CamposAdminScreen /> */}
+    {/* Administrador · 27 · Utilizadores */}
+    {/* <UtilizadoresScreen /> */}
+    {/* Administrador · 29 · Perfil */}
+    {/* <PerfilAdministradorScreen /> */}
+    {/* Fim das prévias */}
+  </>;
+}
+
 export default function App() {
   const [fontStatus, setFontStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
@@ -86,122 +220,9 @@ export default function App() {
                 <AgricultorProvider>
                   <OperadorProvider>
                   <AdministradorProvider>
-                  {/* Deixe somente uma prévia descomentada entre todos os fluxos. */}
-
-                  {/* Acesso e galeria */}
-                  {/* <EntrarScreen /> */}
-                  {/* <BoasVindasScreen /> */}
-                  {/* <EntrarScreen demonstrarErro /> */}
-                  {/* <RecuperarSenhaScreen /> */}
-                  {/* <EmailEnviadoScreen /> */}
-                  {/* <DadosPessoaisScreen /> */}
-                  {/* <EmpresaScreen /> */}
-                  {/* <ContaCriadaScreen /> */}
-                  {/* <ComponentGallery /> */}
-
-                  {/* Agricultor · Campos e mapa */}
-                  {/* 04 · Os seus campos */}
-                  {/* <OsSeusCamposScreen /> */}
-                  {/* 04b · Sem campos */}
-                  {/* <OsSeusCamposScreen vazio /> */}
-                  {/* 05 · Quinta da Veiga */}
-                  {/* <DetalheCampoScreen /> */}
-                  {/* 05b · Campo guardado */}
-                  {/* <DetalheCampoScreen guardado /> */}
-                  {/* 06 · Mapa global */}
-                  {/* <MapaGlobalScreen /> */}
-                  {/* 07 · Editar campo */}
-                  {/* <EditarCampoScreen /> */}
-                  {/* 07 · Variante de criação */}
-                  {/* <EditarCampoScreen previa="criar" /> */}
-                  {/* 07a · Adicionar coordenadas */}
-                  {/* <EditarCampoScreen previa="coordenadas" /> */}
-                  {/* 07b · Eliminar campo */}
-                  {/* <EditarCampoScreen previa="eliminar" /> */}
-
-                  {/* Agricultor · Parcelas e plantações */}
-                  {/* 08 · Parcelas */}
-                  {/* <ParcelasScreen /> */}
-                  {/* 08b · Parcela eliminada */}
-                  {/* <ParcelasScreen eliminada /> */}
-                  {/* 09 · P01 · Batatas */}
-                  {/* <DetalheParcelaScreen /> */}
-                  {/* 09b · P04 · Parcela livre */}
-                  {/* <DetalheParcelaScreen previa="livre" /> */}
-                  {/* 09c · Eliminar parcela */}
-                  {/* <DetalheParcelaScreen previa="eliminar" /> */}
-                  {/* 10 · Editar parcela */}
-                  {/* <EditarParcelaScreen /> */}
-                  {/* 10 · Variante de criação */}
-                  {/* <EditarParcelaScreen criar /> */}
-                  {/* 10b · Parcela criada */}
-                  {/* <ParcelaCriadaScreen /> */}
-                  {/* 11 · Código QR */}
-                  {/* <CodigoQrScreen /> */}
-                  {/* 12 · Estatísticas */}
-                  {/* <EstatisticasParcelaScreen /> */}
-                  {/* 12b · Histórico */}
-                  {/* <HistoricoParcelaScreen /> */}
-                  {/* 13 · Tipos de cultivo */}
-                  {/* <TiposCultivoScreen /> */}
-                  {/* 14 · Editar plantação */}
-                  {/* <EditarPlantacaoScreen /> */}
-                  {/* 14b · Nova plantação · Parcela ocupada */}
-                  {/* <EditarPlantacaoScreen criar /> */}
-
-                  {/* Agricultor · Tarefas, equipa e conta */}
-                  {/* <TarefasScreen /> */}
-                  {/* <CriarTarefaScreen /> */}
-                  {/* <CriarTarefaScreen selecionarParcela /> */}
-                  {/* <TarefaAtribuidaScreen /> */}
-                  {/* <EquipaScreen /> */}
-                  {/* <RegistarOperadorScreen /> */}
-                  {/* <OperadorRegistadoScreen /> */}
-                  {/* <NotificacoesScreen /> */}
-                  <PerfilScreen />
-                  {/* Operador · 21 · As minhas tarefas */}
-                  {/* <MinhasTarefasScreen /> */}
-                  {/* Operador · 21b · Notificação push (nova tarefa) */}
-                  {/* <MinhasTarefasScreen push /> */}
-                  {/* Operador · 21c · Sem tarefas (vazio) */}
-                  {/* <MinhasTarefasScreen vazio /> */}
-                  {/* Operador · 22 · Ler código QR */}
-                  {/* <LerCodigoQrScreen /> */}
-                  {/* Operador · 22a · Permissão da câmara */}
-                  {/* <LerCodigoQrScreen estado="permissao" /> */}
-                  {/* Operador · 22b · QR lido (parcela detetada) */}
-                  {/* <LerCodigoQrScreen estado="lido" /> */}
-                  {/* Operador · 22c · QR não reconhecido */}
-                  {/* <LerCodigoQrScreen estado="naoReconhecido" /> */}
-                  {/* Operador · 23 · P01 · Parcela e tarefa */}
-                  {/* <ParcelaTarefaScreen /> */}
-                  {/* Operador · 24b · Concluir tarefa (folha) */}
-                  {/* <ConcluirTarefaScreen /> */}
-                  {/* Operador · 24b · Estado preenchido do Figma */}
-                  {/* <ConcluirTarefaScreen demonstrarPreenchido /> */}
-                  {/* Operador · 24 · Concluir e observar (modal) */}
-                  {/* <ObservacaoScreen /> */}
-                  {/* Operador · 24 · Estado preenchido do Figma */}
-                  {/* <ObservacaoScreen demonstrarPreenchido /> */}
-                  {/* Operador · 24c · Anexar fotografia */}
-                  {/* <ObservacaoScreen anexarAberto /> */}
-                  {/* Operador · 24d · Tarefa concluída */}
-                  {/* <ResultadoTarefaScreen /> */}
-                  {/* Operador · 24e · Guardado sem ligação */}
-                  {/* <ResultadoTarefaScreen offline /> */}
-                  {/* Operador · 25 · O meu perfil */}
-                  {/* <PerfilOperadorScreen /> */}
-                  {/* Operador · 25b · Alertas */}
-                  {/* <AlertasOperadorScreen /> */}
-                  {/* Administrador · 26 · Empresas */}
-                  {/* <EmpresasScreen /> */}
-                  {/* Administrador · 28 · Campos e detalhe */}
-                  {/* <CamposAdminScreen /> */}
-                  {/* Administrador · 27 · Utilizadores */}
-                  {/* <UtilizadoresScreen /> */}
-                  {/* Administrador · 29 · Perfil */}
-                  {/* <PerfilAdministradorScreen /> */}
-                  {/* Fim das prévias */}
+                  <NavigationContainer>
+                    {perfil === 'previas' && <Previas />}
+                  </NavigationContainer>
                   </AdministradorProvider>
                   </OperadorProvider>
                 </AgricultorProvider>

@@ -177,7 +177,7 @@ Executar TypeScript, os scripts de validação de Acesso e Agricultor, `node scr
 
 ## Exceções: Operador e Administrador
 
-Estas exceções valem **só** para `src/operador/` (ecrãs 21 a 25b) e `src/administrador/` (ecrãs 26 a 29). Acesso e Agricultor seguem as regras anteriores. Mantêm-se: sem backend, sem navegação, sem persistência, sem `any` e palavras-passe nunca visíveis na consola.
+Estas exceções valem **só** para `src/operador/` (ecrãs 21 a 25b) e `src/administrador/` (ecrãs 26 a 29). Acesso e Agricultor seguem as regras anteriores. Mantêm-se: sem backend, sem persistência, sem `any` e palavras-passe nunca visíveis na consola.
 
 | Regra geral | Exceção nestes perfis |
 | --- | --- |
@@ -185,6 +185,15 @@ Estas exceções valem **só** para `src/operador/` (ecrãs 21 a 25b) e `src/adm
 | Sem pedidos ao backend. | Continua sem `fetch`; os pedidos que seriam feitos são descritos com `registarPedidoNaConsola` (método, rota, query e nome do DTO do corpo). |
 | Não instalar bibliotecas apenas para organizar. | É permitido instalar `expo-camera` para o leitor QR do ecrã 22. |
 | Context só com estado partilhado. | O Administrador passa a ter `AdministradorContext` (DTO dos filtros aplicados e empresa selecionada). |
+| Não implementar navegação. | Operador e Administrador navegam com React Navigation (`@react-navigation/native`, `stack` e `bottom-tabs`). |
+
+### Navegação
+
+- Em cada perfil, um Stack Navigator cujo primeiro ecrã (`Abas`) é um Bottom Tab Navigator com as quatro abas. Os ecrãs de detalhe entram no Stack e escondem a barra de abas.
+- `headerShown: false` em todos os navegadores: o cabeçalho e a barra de abas são os componentes do Figma (`AgricultorScreen`, `BarraNavegacao`). Voltar/Fechar chamam `navigation.goBack()` e as abas chamam `navigation.navigate(aba)`.
+- `App.tsx` escolhe o perfil aberto com a constante `perfil`. Acesso e Agricultor continuam em `<Previas />`, sem navegação.
+- Entre ecrãs passam só IDs em `route.params`; os dados vêm das fixtures e do Context. Nunca passar callbacks nos parâmetros.
+- Terminar sessão faz `reset()` do Stack do perfil para o ecrã inicial.
 
 ### Consola
 
