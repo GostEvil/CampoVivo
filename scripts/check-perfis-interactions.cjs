@@ -337,6 +337,8 @@ assert.equal(count(renderAd(campos), 'MapaParcelas'), 1);
 const perfilAd = ecraAd('PerfilAdministradorScreen');
 esperar(() => renderAd(perfilAd), '[Administrador][29 · Perfil] Pedido simulado GET /utilizador/me');
 esperar(() => find(renderAd(perfilAd), 'Button', 'label', 'Terminar sessão').onPress());
+// JSON porque os objetos vêm do contexto vm (outro protótipo).
+assert.equal(JSON.stringify(navegacoes.at(-1)), JSON.stringify(['reset do pai', { index: 0, routes: [{ name: 'Abas' }] }]));
 console.log('Administrador: a consola recebe apenas o DTO dos filtros aplicados e os pedidos simulados.');
 
 // ---------- Composição real com React e React Native Web ----------
